@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Metro Long-Form Technical Prose (.metro-prose)
+   ========================================================================== */
+
+.metro-prose {
+  max-width: 70ch;
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  color: var(--text-secondary);
+}
+
+.metro-prose > * + * {
+  margin-top: 1.4rem;
+}
+
+.metro-prose h2 {
+  margin-top: 3rem;
+  margin-bottom: 0.85rem;
+  font-size: 1.85rem;
+  font-weight: 200;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.metro-prose h3 {
+  margin-top: 2.1rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.metro-prose h4 {
+  margin-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--metro-accent);
+}
+
+.metro-prose p {
+  color: var(--text-secondary);
+}
+
+.metro-prose strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.metro-prose a {
+  color: var(--metro-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.metro-prose a:hover {
+  color: var(--text-primary);
+}
+
+.metro-prose ul,
+.metro-prose ol {
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.metro-prose ul {
+  list-style-type: square;
+}
+
+.metro-prose ol {
+  list-style-type: decimal;
+}
+
+.metro-prose li::marker {
+  color: var(--metro-accent);
+}
+
+.metro-prose blockquote {
+  border-left: 2px solid var(--metro-accent);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.metro-prose blockquote p {
+  color: var(--text-primary);
+}
+
+.metro-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-hairline);
+  margin: 2.5rem 0;
+}
+
+.metro-prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-surface);
+  padding: 0.12rem 0.35rem;
+  color: var(--text-primary);
+}
+
+.metro-prose pre {
+  background: #0d1117 !important;
+  border-left: 2px solid var(--metro-accent);
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.metro-diagram {
+  margin: 1.75rem 0;
+  padding: 1.25rem;
+  background: var(--bg-surface);
+  border-left: 2px solid var(--metro-accent);
+  overflow-x: auto;
+}
+
+.metro-diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 580px;
+  height: auto;
+}
+
+.metro-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  margin: 1.85rem 0;
+}
+
+.metro-prose th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.65rem 0.85rem 0.65rem 0;
+}
+
+.metro-prose td {
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 0.7rem 0.85rem 0.7rem 0;
+  vertical-align: top;
+}
+
+.metro-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.65rem 0;
+}

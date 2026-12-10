@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Windows Phone / Zune Metro Design Tokens (v0.2.1)
+   ==========================================================================
+   Pure monochrome canvas + one active Metro accent color.
+   Edit this file to restyle the entire portfolio without touching content.
+   ========================================================================== */
+
+:root {
+  /* Surfaces — Metro Dark (Pure Obsidian Default) */
+  --bg-canvas: #000000;
+  --bg-surface: #0e0e0e;
+  --bg-tile-muted: #1a1a1a;
+  --bg-tile-hover: #262626;
+  --bg-elevated: #222222;
+  --border-hairline: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.28);
+
+  /* Text — Metro Dark */
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.80);
+  --text-muted: rgba(255, 255, 255, 0.64);
+
+  /* Single Active Metro Accent (Default: Cyan — AA contrast on #000 & #fff) */
+  --metro-accent: #0e7cb8;
+  --tile-on-accent: #ffffff;
+
+  /* Typography */
+  --font-sans: 'Segoe UI', 'Segoe WP', 'Selawik', 'Open Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Authentic Metro / WP Typographic Ramp */
+  --wp-huge: clamp(5.5rem, 17vw, 11.5rem);
+  --wp-xxl: clamp(2.75rem, 6vw, 4.5rem);
+  --wp-xl: clamp(1.9rem, 3.2vw, 2.67rem);
+  --wp-l: clamp(1.5rem, 2.4vw, 2rem);
+  --wp-ml: 1.4rem;
+  --wp-m: 1.2rem;
+  --type-panorama: clamp(3.4rem, 8.2vw, 6.5rem);
+  --type-pivot: clamp(1.65rem, 3.6vw, 3rem);
+  --type-item: clamp(1.35rem, 2.2vw, 1.8rem);
+  --type-context: 0.72rem;
+
+  /* Geometry & Grid */
+  --radius: 0px;
+  --tile-gap: 10px;
+  --container-max: 1080px;
+
+  /* Microsoft Metro Motion Curves */
+  --ease-metro: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-med: 320ms;
+  --dur-feather: 460ms;
+}
+
+[data-theme='light'] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f4f4;
+  --bg-tile-muted: #e9e9e9;
+  --bg-tile-hover: #dcdcdc;
+  --bg-elevated: #e2e2e2;
+  --border-hairline: rgba(0, 0, 0, 0.14);
+  --border-strong: rgba(0, 0, 0, 0.28);
+
+  --text-primary: #0a0a0a;
+  --text-secondary: rgba(10, 10, 10, 0.78);
+  --text-muted: rgba(10, 10, 10, 0.62);
+}
+
+/* Selectable Single Metro Accent Palette (WCAG AA tuned) */
+[data-accent='cyan'] {
+  --metro-accent: #0e7cb8;
+}
+
+[data-accent='cobalt'] {
+  --metro-accent: #0050ef;
+}
+
+[data-accent='teal'] {
+  --metro-accent: #008f8d;
+}
+
+[data-accent='emerald'] {
+  --metro-accent: #008200;
+}
+
+[data-accent='amber'] {
+  --metro-accent: #b85d00;
+}

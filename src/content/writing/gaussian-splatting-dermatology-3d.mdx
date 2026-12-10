@@ -1,0 +1,111 @@
+---
+title: "From Shaky Face Video to Clean 3D Meshes: Gaussian Splatting for Dermatology"
+shortTitle: "3d face splatting"
+summary: "Why classic photogrammetry left raised artifacts on facial skin, why neural surface reconstruction was too slow, and how virtual-camera remeshing over Gaussian splats plus sequential video ordering fixed both."
+date: 2026-11-20
+category: "engineering-note"
+categoryLabel: "Engineering Note"
+accent: "indigo"
+tags: ["3D Reconstruction", "Gaussian Splatting", "Photogrammetry", "Computer Vision", "Dermatology"]
+readingTime: "4 min read"
+featured: false
+---
+
+Turning a short, handheld face video into an inspectable 3D model for skin dermatology sounds straightforward until you look closely at reconstructed skin geometry. Dermatologists don't just need a passable head silhouette—they need clean, faithful facial surfaces free of synthetic bumps or warping.
+
+Across three pipeline iterations, the biggest wins came less from tuning a single loss function and more from noticing where intermediate steps fought the physics of handheld video.
+
+## 1. Why Classic Photogrammetry Broke on Faces
+
+Our first pass used classic multi-view photogrammetry directly on extracted video frames. Even when the overall face shape converged, the reconstructed meshes repeatedly showed uneven, **raised surface artifacts** scattered across facial skin.
+
+Small specular shifts on skin, subtle micro-expressions during a live scan, and handheld camera jitter broke fine correspondence across frames—turning smooth cheeks or foreheads into noisy relief.
+
+## 2. The Slow Fix: Neural Surface Reconstruction
+
+Moving to **neural surface reconstruction** largely eliminated those raised artifacts. The resulting meshes were noticeably smoother and more geometrically accurate across the face.
+
+The catch was **compute time**. In a practical clinical workflow, waiting too long per scan breaks usability—even if the final geometry looks clean on screen.
+
+## 3. Gaussian Splatting + Virtual-Camera Remeshing
+
+Instead of treating photorealistic rendering and clean meshing as opposing tradeoffs, we pivoted to **3D Gaussian Splatting**:
+
+1. Fast splat training gave us a photorealistic 3D representation of the patient's face quickly.
+2. Rather than relying solely on direct splat-to-mesh extraction, we ran a structured **photogrammetry pass inside the trained Gaussian splat** using controlled virtual cameras.
+
+Why did running photogrammetry *after* splatting succeed where raw-frame photogrammetry failed? Because virtual camera trajectories inside the trained splat can be placed cleanly and stabilized completely—removing the handheld motion instability from the original phone capture. While direct splat-remeshing methods also exist, rendering stable synthetic views from the splat and feeding them into a clean reconstruction pass proved more reliable in our tests.
+
+<figure class="metro-diagram">
+  <svg viewBox="0 0 760 220" role="img" aria-labelledby="gsplat-pipe-title gsplat-pipe-desc">
+    <title id="gsplat-pipe-title">Comparison of Classic Photogrammetry vs Gaussian Splatting with Virtual-Camera Remeshing</title>
+    <desc id="gsplat-pipe-desc">Top track shows handheld face video entering classic photogrammetry, producing raised facial skin artifacts. Bottom track shows sequential ordered video frames training a fast Gaussian splat, followed by stabilized virtual-camera views feeding photogrammetry to produce a clean 3D mesh.</desc>
+
+    {/* Top Track: Classic Photogrammetry */}
+    <text x="12" y="24" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">ITERATION 1 — CLASSIC PHOTOGRAMMETRY</text>
+
+    <rect x="12" y="38" width="166" height="58" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="95" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Handheld Face Video</text>
+    <text x="95" y="79" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">Camera Motion + Jitter</text>
+
+    <path d="M178 67 H216" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+    <path d="M210 63 L216 67 L210 71" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+
+    <rect x="218" y="38" width="234" height="58" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="335" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Direct Photogrammetry Pass</text>
+    <text x="335" y="79" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">+ Unordered Image Matching</text>
+
+    <path d="M452 67 H490" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+    <path d="M484 63 L490 67 L484 71" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+
+    <rect x="492" y="38" width="256" height="58" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="620" y="60" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Uneven Facial Mesh</text>
+    <text x="620" y="79" text-anchor="middle" dominant-baseline="central" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Raised Skin Artifacts</text>
+
+    {/* Bottom Track: Gaussian Splatting + Virtual Camera Remesh */}
+    <text x="12" y="130" fill="var(--metro-accent)" font-family="var(--font-mono)" font-size="10.5">ITERATION 3 — GAUSSIAN SPLATTING + VIRTUAL-CAMERA PASS</text>
+
+    <rect x="12" y="144" width="166" height="62" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="95" y="167" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Sequential Frames</text>
+    <text x="95" y="187" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">Motion Order Preserved</text>
+
+    <path d="M178 175 H206" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M200 171 L206 175 L200 179" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    <rect x="208" y="144" width="160" height="62" fill="var(--bg-canvas)" stroke="var(--metro-accent)" stroke-width="1.5" />
+    <text x="288" y="167" text-anchor="middle" dominant-baseline="central" fill="var(--metro-accent)" font-family="var(--font-mono)" font-size="10.5">3D Gaussian Splat</text>
+    <text x="288" y="187" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10">Fast Radiance Field</text>
+
+    <path d="M368 175 H396" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M390 171 L396 175 L390 179" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    <rect x="398" y="144" width="174" height="62" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="485" y="167" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Virtual Camera Pass</text>
+    <text x="485" y="187" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">Zero Handheld Wobble</text>
+
+    <path d="M572 175 H600" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M594 171 L600 175 L594 179" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    <rect x="602" y="144" width="146" height="62" fill="var(--metro-accent)" />
+    <text x="675" y="167" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10.5">Clean 3D Mesh</text>
+    <text x="675" y="187" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10">Smooth Skin Surface</text>
+  </svg>
+</figure>
+
+## 4. The Embarrassing Catch: Unordered vs. Sequential Frames
+
+Halfway through optimizing runtime, we noticed something obvious hiding in plain sight inside the reconstruction stack.
+
+Standard photogrammetry front-ends include a stage that assumes your input images arrive in **arbitrary, random order**—so they burn compute matching pairs and reconstructing the true camera sequence from scratch.
+
+Our input wasn't an unordered photo dump. It was a **continuous video** whose frames were *already* ordered along the exact trajectory of the camera motion. Dropping that redundant unordered-matching assumption shaved off wasted work immediately without touching a single network weight.
+
+## 5. Open Frontier: Micro-Skin Normal Maps
+
+Clean coarse geometry solves half of dermatological visualization; the other half is fine **skin texture** (pores, shallow lesions, subtle relief). We explored integrating a model that predicts **surface normal maps** of the face from a single frame or multi-view set so clinicians can inspect texture directly on the mesh.
+
+Two grounded constraints stopped that from shipping casually:
+- **Compute overhead:** Adding per-view normal inference and blending raises runtime and VRAM pressure significantly on modest hardware.
+- **Ground-truth dataset scarcity (and clinical utility):** Acquiring calibrated, photorealistic normal maps across diverse skin types is data-limited, raising a pragmatic question you have to validate directly with clinicians: *how much synthetic micro-normal fidelity actually changes dermatological judgment versus remaining a visual nice-to-have?*
+
+When a 3D pipeline underperforms, it is tempting to reach straight for heavier neural architectures. More often, the real fix sits in questioning what the pipeline assumes about camera stability and frame order before inference ever starts.

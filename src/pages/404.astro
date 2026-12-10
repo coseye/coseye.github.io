@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MetroArrow from '../components/MetroArrow.astro';
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout title={`404 · ${profile.name}`} description="Page not found." activeNav="none">
+  <section class="metro-enter py-12" style="--stagger: 0;">
+    <h1
+      class="font-extralight leading-none tracking-[-0.04em] text-[var(--text-primary)]"
+      style="font-size: var(--type-panorama);"
+    >
+      404
+    </h1>
+
+    <p class="mt-5 text-base font-light text-[var(--text-secondary)] sm:text-lg">
+      that page doesn&apos;t exist in this lab.
+    </p>
+
+    <div class="mt-8">
+      <a
+        href={withBase('/')}
+        class="inline-flex items-center gap-2 font-mono-label text-xs uppercase tracking-[0.09em] text-[var(--metro-accent)] hover:text-[var(--text-primary)] no-underline"
+      >
+        <MetroArrow dir="left" />
+        <span>return to start</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

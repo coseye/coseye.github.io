@@ -1,0 +1,134 @@
+---
+title: "Multimodal Screening for Asbestos-Related Pulmonary & Pleural Disease"
+shortTitle: "asbestos screening"
+summary: "Early-stage clinical triage design for detecting asbestos-related respiratory compromise across available imaging and clinical inputs—motivated by chrysotile use and chronic underdiagnosis in India."
+date: 2026-11-24
+domain: "medical-ai"
+domainLabel: "Medical AI & Research"
+status: "Concept / Research Design"
+accent: "emerald"
+featured: true
+tileSize: "2x1"
+tags: ["Multimodal ML", "Medical Imaging", "Clinical Triage", "Occupational Health", "Evaluation"]
+highlights:
+  - "Motivated by ongoing chrysotile use & underdiagnosis in India"
+  - "Missingness-aware fusion across CXR, HRCT, history & secondary markers"
+---
+
+> **Research Scope Notice:** This is an early-stage architectural design and research plan, not a clinically validated diagnostic tool. Future experimental work will use strictly licensed public datasets, patient-level evaluation splits, and explicit failure analysis.
+
+## Problem & Motivation
+
+Despite decades of global bans across dozens of countries, **India has no nationwide ban on asbestos** and remains one of the world's largest importers and consumers of **chrysotile ("white asbestos")** under an official "controlled use" framework—even though the **World Health Organization (WHO)** and **IARC** classify **all forms of asbestos, including chrysotile, as Group 1 human carcinogens** with **no safe threshold of exposure**.
+
+That gap creates a quiet clinical blind spot:
+- Asbestos-related conditions—**asbestosis (interstitial fibrosis)**, **pleural plaques and diffuse pleural thickening**, **lung cancer**, and **mesothelioma**—carry a **20 to 50-year latency period** after exposure.
+- In informal construction, manufacturing, ship-breaking, and asbestos-cement roofing environments, occupational exposure histories are rarely tracked longitudinally, and clinicians outside specialized centers are often under-equipped to recognize subtle asbestos pathology.
+- As a result, patients presenting with chronic dyspnea or chest pain are frequently misdiagnosed with **tuberculosis (TB)**, chronic bronchitis, or general COPD.
+
+The goal of this concept is a **missingness-aware multimodal screening and triage architecture**: one that can ingest whatever clinical evidence is actually available for a patient—occupational exposure history, symptoms, **chest X-ray (CXR)**, **HRCT**, **ultrasound**, or supportive records—to flag potential asbestos-related compromise for specialist follow-up instead of letting it slip past routine care.
+
+## Clinical Modality Roles & Fact-Check Scope
+
+Because real clinics rarely have every scan on day one, each modality plays a distinct diagnostic role rather than carrying equal weight:
+
+| Modality | Clinical Role in Asbestos-Related Disease | Triage Weighting |
+| :--- | :--- | :--- |
+| **Occupational History & Symptoms** | Establishes exposure source, duration, 20–50 yr latency, and dyspnea/cough baseline. | Core prior risk signal |
+| **Chest X-Ray (CXR)** | Standard first-line screening tool; scored via **ILO** pneumoconiosis rules for pleural plaques & lower-zone opacities. | Primary screening imaging |
+| **High-Resolution CT (HRCT)** | Clinical gold standard; detects subtle non-calcified plaques, early subpleural fibrosis, and malignancy missed on CXR. | Highest imaging specificity |
+| **Transthoracic Ultrasound (TUS)** | Bedside evaluation of benign asbestos pleural effusions (BAPE) and pleural thickening. | Complementary pleural check |
+| **Thoracic MRI** | Problem-solving modality for chest-wall or diaphragmatic invasion in suspected mesothelioma (or when CT contrast is contraindicated). | Secondary staging input |
+| **Electrocardiography (ECG)** | **Not a primary detector** of plaques or mild asbestosis; flags downstream **cor pulmonale** / right-ventricular strain in advanced fibrosis. | Secondary complication marker only |
+
+## Core Design Principles
+
+1. **Missingness-Aware by Default:** The system must produce a calibrated risk signal whether given *only* occupational history and symptoms, *only* a chest radiograph, or a richer combination including HRCT or ultrasound—without hallucinating missing channels.
+2. **Modality-Specific Encoders + Gated Fusion:** Each modality passes through its own encoder into a shared representation space where attention or gated fusion weights available evidence according to its diagnostic role.
+3. **Abstention & Escalation Over Forced Predictions:** When radiograph quality is degraded, exposure history is ambiguous, or cross-modal signals conflict, the system explicitly flags uncertainty for clinician review rather than outputting overconfident scores.
+
+## Candidate Pipeline Architecture
+
+<figure class="metro-diagram">
+  <svg viewBox="0 0 760 220" role="img" aria-labelledby="asbestos-arch-title asbestos-arch-desc">
+    <title id="asbestos-arch-title">Multimodal Asbestos Triage Pipeline Architecture</title>
+    <desc id="asbestos-arch-desc">Three clinical input streams feed modality-specific encoders and quality control, converging into a missingness-aware gated fusion module that outputs calibrated risk alongside confidence and an abstention flag.</desc>
+
+    {/* Input nodes */}
+    <rect x="8" y="20" width="154" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="85" y="42" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Exposure &amp; Symptoms</text>
+
+    <rect x="8" y="88" width="154" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="85" y="110" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Chest X-Ray / HRCT</text>
+
+    <rect x="8" y="156" width="154" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="85" y="178" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">TUS / Secondary Notes</text>
+
+    {/* Connectors: Inputs -> Encoders */}
+    <path d="M162 42 H194" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+    <path d="M188 38 L194 42 L188 46" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+
+    <path d="M162 110 H194" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+    <path d="M188 106 L194 110 L188 114" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+
+    <path d="M162 178 H194" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+    <path d="M188 174 L194 178 L188 182" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+
+    {/* Encoder nodes */}
+    <rect x="196" y="20" width="184" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="288" y="42" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="11">Tabular / Text Encoder</text>
+
+    <rect x="196" y="88" width="184" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="288" y="110" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="11">Vision Backbone + QC</text>
+
+    <rect x="196" y="156" width="184" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="288" y="178" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="11">Structured / NLP Encoder</text>
+
+    {/* Connectors: Encoders -> Gated Fusion */}
+    <path d="M380 42 H404 V92 H426" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M380 110 H426" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M380 178 H404 V128 H426" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M418 88 L424 92 L418 96 M418 106 L424 110 L418 114 M418 124 L424 128 L418 132" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    {/* Fusion module */}
+    <rect x="428" y="70" width="144" height="80" fill="var(--bg-canvas)" stroke="var(--metro-accent)" stroke-width="1.6" />
+    <text x="500" y="100" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Missingness-Aware</text>
+    <text x="500" y="120" text-anchor="middle" dominant-baseline="central" fill="var(--metro-accent)" font-family="var(--font-mono)" font-size="11">Gated Fusion</text>
+
+    {/* Connector: Fusion -> Output */}
+    <path d="M572 110 H600" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M594 106 L600 110 L594 114" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    {/* Output module */}
+    <rect x="602" y="70" width="150" height="80" fill="var(--metro-accent)" />
+    <text x="677" y="92" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="11">Calibrated Risk</text>
+    <text x="677" y="111" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10.5">+ Confidence /</text>
+    <text x="677" y="129" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10.5">Abstention Flag</text>
+  </svg>
+</figure>
+
+### Why Input Quality Control Comes First
+Before a vision encoder ever sees a chest radiograph, a lightweight pre-check harness should verify:
+- Orientation, cropping, and severe motion/exposure artifacts.
+- Out-of-distribution inputs (e.g., lateral view routed to an AP/PA model, or non-chest image).
+- Clear separation between image-acquisition failure and clinical ambiguity.
+
+## Evaluation & Safety Discipline
+
+- **Strict Patient-Level Separation:** All train/validation/test splits must be grouped strictly by patient ID—never by individual radiograph—to eliminate data leakage.
+- **Licensed Public Provenance:** Start strictly with properly licensed public thoracic imaging and clinical cohorts, documenting dataset demographics, label noise (e.g., ILO classification vs. NLP-mined radiology labels), and known biases.
+- **Baselines Before Fusion:** Establish single-modality baselines first (*Baseline A:* exposure + symptom tabular model; *Baseline B:* CXR-only vision model), adopting multimodal fusion only where it demonstrably outperforms unimodal baselines on held-out patient cohorts.
+- **Asymmetric Error Cost:** Track false-negative rate (missed high-risk cases) and TB/COPD confusion rates separately from aggregate AUROC.
+
+## Planned Iteration Roadmap
+
+1. **Dataset & Label Audit:** Catalog available public CXR/CT pleural-abnormality datasets and verify licensing and ILO/label definitions.
+2. **Unimodal Baselines:** Build reproducible evaluation harnesses for tabular risk factors and CXR baselines independently.
+3. **Missing-Modality Fusion Experiment:** Test gated multimodal fusion under synthetic modality-dropout stress tests (simulating missing scans or sparse history).
+4. **Error Taxonomy:** Publish a transparent breakdown of false positives, false negatives, and failure cases.
+
+## References
+
+- **World Health Organization (WHO):** *Asbestos — Health Risks & Elimination of Asbestos-Related Diseases* (classifying all asbestos types including chrysotile as human carcinogens with no safe exposure threshold).
+- **International Agency for Research on Cancer (IARC):** *Monographs on the Evaluation of Carcinogenic Risks to Humans, Vol. 100C* (Group 1 classification for all forms of asbestos).
+- **International Labour Organization (ILO):** *Guidelines for the Use of the ILO International Classification of Radiographs of Pneumoconioses* (standardized coding for parenchymal opacities and pleural plaques/thickening).

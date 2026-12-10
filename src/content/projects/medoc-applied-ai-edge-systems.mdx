@@ -1,0 +1,106 @@
+---
+title: "Medical AI & Edge Hardware Systems"
+shortTitle: "medoc ai & edge"
+summary: "Sanitized architectural overview of wearable ESP32-S3 clinical hardware (~10s to ~2s latency), Gaussian Splatting dermatology 3D scanning, and benchmarked medical pipelines led at Medoc Health."
+date: 2026-11-15
+domain: "ai-vision"
+domainLabel: "AI & Embedded"
+status: "Sanitized Overview"
+accent: "cyan"
+featured: true
+tileSize: "1x1"
+tags: ["Edge AI", "ESP32-S3", "Gaussian Splatting", "3D Reconstruction", "Medical AI"]
+highlights:
+  - "AI Team Lead (Apr 2025–Present) · 2+2+1 team workflow"
+  - "Wearable ESP32-S3 assistant (~10s → ~2s E2E latency)"
+---
+
+> **Confidentiality & Scope Note:** This page provides a high-level architectural overview of systems engineered at Medoc Health. Proprietary code, internal weights, and patient records are strictly excluded; ongoing initiatives are explicitly labeled as in development.
+
+## Context & Team Workflow
+
+I joined **Medoc Health** in **March 2024** as an AI & Hardware Intern and was promoted to **AI Team Lead** in **April 2025**, leading a 5-engineer team across medical AI, computer vision, and wearable IoT hardware.
+
+We organize execution around a rotating **2 + 2 + 1** loop:
+- **2 engineers** build and maintain test suites and structured evaluation benchmarks.
+- **2 engineers** build candidate models and pipelines and hand them directly to the benchmarking pair.
+- **1 engineer** owns dataset evaluation, filtering, and ground-truth verification.
+- Exploration and research tasks split into pairs as needed, while I oversee the overall architecture, end-to-end system flow, and evaluation criteria—stepping directly into modeling, testing, or data verification wherever the bottleneck sits.
+
+## Key System Architectures
+
+### 1. Wearable Clinical Assistant for Doctors (`RPi Zero 2 → ESP32-S3`)
+
+We set out to build a wearable camera-and-voice assistant that lets doctors capture prescriptions or clinical documents hands-free, book appointments, and interact with the surrounding clinical ecosystem.
+
+1. **The Sensor vs. Bulk Tradeoff:** Early **ESP32-S3** camera tests with a wide-angle lens (where pixels-per-area matters acutely for dense handwriting) struggled on raw image clarity, so we moved to a **Raspberry Pi Zero 2** paired with a **Pi Camera Module 3** (high-resolution output comparable to modern smartphone optics).
+2. **Real-World Rejection & Return to ESP32-S3:** When we handed the 3D-printed Pi prototype to doctors, the feedback was immediate: it was too bulky for daily clinical wear. We returned to the **ESP32-S3**, solving document legibility through **intelligent capture control** rather than throwing more silicon at the lens.
+3. **Memory Stripping, Thermal Scheduling & Latency (`~10s → ~2s`):** Moving from Linux SBC memory down to MCU constraints required stripping every non-essential software layer, splitting lightweight classification/gating locally on-device with heavier processing in the cloud, and scheduling camera and high-power compute sparsely to resolve thermal buildup. Together, these changes reduced end-to-end capture-to-response latency from **~10 seconds down to ~2 seconds** while shrinking battery draw and physical footprint.
+4. **Enclosure & Manufacturing Handoff:** Over two weeks of rapid 3D-printing iterations, we converged on a compact, manufacturable **two-piece enclosure** designed to survive assembly and daily wear, before handing the final prototypes off to manufacturing.
+
+<figure class="metro-diagram">
+  <svg viewBox="0 0 760 210" role="img" aria-labelledby="medoc-edge-title medoc-edge-desc">
+    <title id="medoc-edge-title">ESP32-S3 Wearable Assistant Hybrid Edge and Cloud Architecture</title>
+    <desc id="medoc-edge-desc">Wide-angle camera and voice microphone feed an ESP32-S3 running smart capture, sparse thermal wake, and local gating, connected over hybrid transport to cloud OCR, voice, and clinical workflows, returning an audio or action response in roughly two seconds end-to-end.</desc>
+
+    {/* Input node */}
+    <rect x="10" y="65" width="134" height="80" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="77" y="95" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Wide-Angle Cam</text>
+    <text x="77" y="117" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10.5">+ Voice Mic</text>
+
+    {/* Arrow 1 -> 2 */}
+    <path d="M144 105 H170" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+    <path d="M164 101 L170 105 L164 109" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
+
+    {/* Edge node */}
+    <rect x="172" y="55" width="182" height="100" fill="var(--bg-canvas)" stroke="var(--metro-accent)" stroke-width="1.5" />
+    <text x="263" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--metro-accent)" font-family="var(--font-mono)" font-size="11">ESP32-S3 Wearable</text>
+    <text x="263" y="105" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10">Smart Capture + Gating</text>
+    <text x="263" y="128" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">Sparse Thermal Schedule</text>
+
+    {/* Arrow 2 -> 3 */}
+    <path d="M354 105 H380" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M374 101 L380 105 L374 109" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    {/* Cloud node */}
+    <rect x="382" y="55" width="188" height="100" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+    <text x="476" y="80" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10.5">Cloud Clinical Pipeline</text>
+    <text x="476" y="105" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">OCR / Voice / Classification</text>
+    <text x="476" y="128" text-anchor="middle" dominant-baseline="central" fill="var(--text-secondary)" font-family="var(--font-mono)" font-size="10">Appointment Ecosystem</text>
+
+    {/* Arrow 3 -> 4 */}
+    <path d="M570 105 H596" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+    <path d="M590 101 L596 105 L590 109" stroke="var(--metro-accent)" stroke-width="1.4" fill="none" />
+
+    {/* Output node */}
+    <rect x="598" y="65" width="152" height="80" fill="var(--metro-accent)" />
+    <text x="674" y="88" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10.5">Audio / Action</text>
+    <text x="674" y="106" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10.5">Response</text>
+    <text x="674" y="126" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="var(--font-mono)" font-size="10">~2s End-to-End</text>
+  </svg>
+</figure>
+
+### 2. Video-to-3D Face Scanning for Skin Dermatology
+
+Built a 3D facial reconstruction pipeline turning short handheld video captures into clinical skin models for dermatologists:
+
+- **From Classic Photogrammetry to Neural Surface Reconstruction:** Initial photogrammetry outputs suffered from bumpy, raised surface artifacts across facial skin. Switching to neural surface reconstruction smoothed the geometry and improved fidelity, but consumed too much compute time per scan.
+- **Gaussian Splatting + Virtual-Camera Photogrammetry:** To combine speed with photorealism, we moved to **Gaussian Splatting**, then ran a structured photogrammetry/remeshing pass from controlled virtual camera trajectories inside the trained splat—eliminating handheld camera shake while keeping reconstruction fast.
+- **Sequential Video-Order Optimization:** We also caught an unnecessary bottleneck inherited from standard photogrammetry pipelines: a frame-reordering stage meant for random unordered photo sets, even though video inputs already arrive in exact sequential motion order. Removing that assumption simplified and sped up the pipeline.
+- **Surface Normal Maps (Exploration Constraint):** We explored generating high-detail surface normal maps from single or multi-view captures so dermatologists could inspect fine skin texture, constrained primarily by limited compute budgets and the scarcity of accurate ground-truth dermatological normal-map datasets.
+
+### 3. Clinical Scan, Lab Diagnostics & Prescription Pipelines
+
+Across clinical software deliverables, I designed classification and extraction pipelines paired with internal test benchmarks:
+- **Scan & Lab-Diagnostic Classification:** Multi-pipeline classifiers ingesting medical scans and structured lab diagnostics to categorize clinical inputs according to workflow requirements.
+- **Handwritten Prescription Digitization (OCR + NLP):** Conditioning skewed or unevenly lit prescription captures, separating character/word extraction from clinical NLP normalization, and routing uncertain fields for verification.
+
+### 4. Initiatives Currently In Development
+- **Automated Attendance System** *(In Development)* — computer-vision and edge-hardware integration.
+- **AI Assistance Tools for Radiology & Diagnostic Reporting** *(In Development)* — workflow support and reporting tooling.
+
+## Next Public Benchmark Packages
+
+To make these systems-engineering patterns inspectable in public without exposing proprietary data, I am packaging standalone benchmarks using synthetic and licensed public inputs:
+- **Document Extraction & Evaluation Harness** (baseline comparisons, error taxonomy, regression suite)
+- **Constrained-Hardware Edge Benchmark** (repeatable latency, memory, and thermal-schedule measurements on physical ESP32-S3 hardware)

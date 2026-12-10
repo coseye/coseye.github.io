@@ -1,0 +1,253 @@
+---
+import '../styles/global.css';
+import MetroHeader from '../components/MetroHeader.astro';
+import MetroAppBar from '../components/MetroAppBar.astro';
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+
+export interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'start' | 'projects' | 'writing' | 'about' | 'none';
+  contextTrail?: string;
+  pageLabel?: string;
+  fullBleed?: boolean;
+  hasLockscreen?: boolean;
+}
+
+const {
+  title,
+  description = `${profile.name} — ${profile.headline}. Applied physics, computer vision, embedded edge AI, and technical writing.`,
+  activeNav = 'start',
+  contextTrail,
+  pageLabel,
+  fullBleed = false,
+  hasLockscreen = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline define:vars={{ hasLockscreen }}>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var savedTheme = localStorage.getItem('metro-theme');
+          root.dataset.theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+        } catch (e) {
+          root.dataset.theme = 'dark';
+        }
+        try {
+          var savedAccent = localStorage.getItem('metro-accent');
+          var allowed = ['cyan', 'cobalt', 'teal', 'emerald', 'amber'];
+          root.dataset.accent = allowed.indexOf(savedAccent) >= 0 ? savedAccent : 'cyan';
+        } catch (e) {
+          root.dataset.accent = 'cyan';
+        }
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('metro-motion');
+        }
+        if (hasLockscreen) {
+          try {
+            var unlocked = sessionStorage.getItem('metro-wp8-unlocked') === '1' || Boolean(window.location.hash);
+            if (unlocked) {
+              root.dataset.lockscreenUnlocked = 'true';
+            } else {
+              root.classList.add('is-locked');
+            }
+          } catch (e) {
+            root.dataset.lockscreenUnlocked = 'true';
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    {activeNav !== 'start' && <MetroHeader contextTrail={contextTrail} pageLabel={pageLabel} />}
+
+    <main
+      class:list={[
+        fullBleed
+          ? 'w-full pt-5 pb-24 md:pt-6 md:pb-24'
+          : 'mx-auto w-full max-w-[var(--container-max)] px-6 pt-5 pb-20 sm:px-10 sm:pt-7',
+      ]}
+    >
+      <slot />
+    </main>
+
+    <MetroAppBar activeNav={activeNav} fullBleed={fullBleed} showLockReplay={hasLockscreen} />
+
+    <script>
+      const root = document.documentElement;
+      const appBar = document.querySelector<HTMLElement>('[data-metro-appbar]');
+      const tray = document.querySelector<HTMLElement>('[data-appbar-tray]');
+      const moreBtn = document.querySelector<HTMLButtonElement>('[data-appbar-more]');
+      const quickThemeBtn = document.querySelector<HTMLButtonElement>('[data-theme-quick-toggle]');
+
+      function syncSettingsUI() {
+        const theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+        const accent = root.dataset.accent || 'cyan';
+
+        document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+          const active = btn.dataset.setTheme === theme;
+          btn.classList.toggle('text-[var(--metro-accent)]', active);
+          btn.classList.toggle('text-[var(--text-secondary)]', !active);
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-set-accent]').forEach((btn) => {
+          const active = btn.dataset.setAccent === accent;
+          btn.style.borderColor = active ? 'var(--text-primary)' : 'transparent';
+        });
+      }
+
+      function setTheme(next: 'dark' | 'light') {
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('metro-theme', next);
+        } catch (e) {
+          // ignore
+        }
+        syncSettingsUI();
+      }
+
+      function setAccent(next: string) {
+        root.dataset.accent = next;
+        try {
+          localStorage.setItem('metro-accent', next);
+        } catch (e) {
+          // ignore
+        }
+        syncSettingsUI();
+      }
+
+      syncSettingsUI();
+
+      quickThemeBtn?.addEventListener('click', () => {
+        setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.setTheme === 'light' ? 'light' : 'dark';
+          setTheme(t);
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-set-accent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const a = btn.dataset.setAccent;
+          if (a) setAccent(a);
+        });
+      });
+
+      function setTrayOpen(open: boolean) {
+        if (!tray || !moreBtn) return;
+        tray.hidden = !open;
+        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      moreBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = tray ? !tray.hidden : false;
+        setTrayOpen(!isOpen);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!tray || tray.hidden || !appBar) return;
+        if (!appBar.contains(e.target as Node)) {
+          setTrayOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setTrayOpen(false);
+        }
+      });
+
+      // One-click email copy buttons
+      document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const email = btn.dataset.copyEmail;
+          if (!email) return;
+          const orig = btn.textContent || 'copy';
+          try {
+            await navigator.clipboard.writeText(email);
+            btn.textContent = 'copied';
+          } catch {
+            btn.textContent = 'copy failed';
+          }
+          window.setTimeout(() => {
+            btn.textContent = orig;
+          }, 1800);
+        });
+      });
+
+      // Tactile Windows Phone 3D Tilt (Start Tiles only)
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReducedMotion) {
+        document.querySelectorAll<HTMLElement>('[data-metro-tile]').forEach((tile) => {
+          tile.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            const rect = tile.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const tiltX = (-y * 5).toFixed(2);
+            const tiltY = (x * 5).toFixed(2);
+            tile.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+          });
+
+          tile.addEventListener('pointerleave', () => {
+            tile.style.transform = '';
+          });
+
+          tile.addEventListener('pointerdown', (e) => {
+            const rect = tile.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const tiltX = (-y * 7).toFixed(2);
+            const tiltY = (x * 7).toFixed(2);
+            tile.style.transform = `perspective(900px) scale(0.985) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+          });
+
+          tile.addEventListener('pointerup', () => {
+            tile.style.transform = '';
+          });
+        });
+
+        // Press-only WP tilt for inner links/cards ([data-tilt])
+        document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+          el.style.transition = 'transform 90ms ease';
+
+          el.addEventListener('pointerdown', (e) => {
+            const rect = el.getBoundingClientRect();
+            const x = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+            const y = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+            const tiltX = (-y * 8).toFixed(2);
+            const tiltY = (x * 8).toFixed(2);
+            el.style.transform = `perspective(800px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(0.98)`;
+          });
+
+          const resetTilt = () => {
+            el.style.transform = '';
+          };
+          el.addEventListener('pointerup', resetTilt);
+          el.addEventListener('pointerleave', resetTilt);
+          el.addEventListener('pointercancel', resetTilt);
+        });
+      }
+    </script>
+  </body>
+</html>

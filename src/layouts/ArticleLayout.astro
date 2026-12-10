@@ -1,0 +1,112 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import MetroArrow from '../components/MetroArrow.astro';
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+
+export interface Props {
+  title: string;
+  description: string;
+  backHref: string;
+  backLabel: string;
+  activeNav: 'projects' | 'writing';
+  date: Date;
+  eyebrow: string;
+  status?: string;
+  readingTime?: string;
+  tags: string[];
+  accent?: string;
+  repoUrl?: string;
+  demoUrl?: string;
+}
+
+const {
+  title,
+  description,
+  backHref,
+  backLabel,
+  activeNav,
+  date,
+  eyebrow,
+  status,
+  readingTime,
+  tags,
+  repoUrl,
+  demoUrl,
+} = Astro.props;
+
+const formattedDate = date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+---
+
+<BaseLayout
+  title={`${title} · ${profile.name}`}
+  description={description}
+  activeNav={activeNav}
+  contextTrail={backLabel}
+>
+  <article class="metro-enter" style="--stagger: 0;">
+    <header class="mb-12 max-w-3xl">
+      <h1 class="text-4xl font-extralight tracking-tight text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]">
+        {title}
+      </h1>
+
+      <p class="mt-5 text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+        {description}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-label text-xs text-[var(--text-muted)]">
+        <span class="text-[var(--metro-accent)]">{eyebrow}</span>
+        {status && <StatusBadge status={status} />}
+        <time datetime={date.toISOString()}>{formattedDate}</time>
+        {readingTime && <span>{readingTime}</span>}
+        {tags.length > 0 && <span>{tags.join(', ')}</span>}
+      </div>
+
+      {(repoUrl || demoUrl) && (
+        <div class="mt-6 flex flex-wrap gap-6 font-mono-label text-xs uppercase tracking-[0.08em]">
+          {repoUrl && (
+            <a
+              href={repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-[var(--metro-accent)] hover:text-[var(--text-primary)] no-underline"
+            >
+              <span>Source Code</span>
+              <MetroArrow dir="up-right" />
+            </a>
+          )}
+          {demoUrl && (
+            <a
+              href={demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-[var(--text-primary)] hover:text-[var(--metro-accent)] no-underline"
+            >
+              <span>Live Demo</span>
+              <MetroArrow dir="up-right" />
+            </a>
+          )}
+        </div>
+      )}
+    </header>
+
+    <div class="metro-prose">
+      <slot />
+    </div>
+
+    <div class="mt-16 pt-4">
+      <a
+        href={withBase(backHref)}
+        class="inline-flex items-center gap-2 font-mono-label text-xs uppercase tracking-[0.08em] text-[var(--text-muted)] transition-colors hover:text-[var(--metro-accent)] no-underline"
+      >
+        <MetroArrow dir="left" />
+        <span>back to {backLabel}</span>
+      </a>
+    </div>
+  </article>
+</BaseLayout>

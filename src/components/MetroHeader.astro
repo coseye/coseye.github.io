@@ -1,0 +1,46 @@
+---
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+
+export interface Props {
+  contextTrail?: string;
+  pageLabel?: string;
+}
+
+const { contextTrail, pageLabel } = Astro.props;
+---
+
+<header class="mx-auto w-full max-w-[var(--container-max)] px-6 pt-8 sm:px-10">
+  <nav
+    aria-label="Context breadcrumb"
+    class="flex items-center gap-2 font-mono-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]"
+  >
+    <a
+      href={withBase('/')}
+      class="text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--metro-accent)] no-underline"
+    >
+      {profile.name}
+    </a>
+    {
+      contextTrail && (
+        <>
+          <span aria-hidden="true">/</span>
+          <a
+            href={withBase(`/${contextTrail}`)}
+            class="text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--metro-accent)] no-underline"
+          >
+            {contextTrail}
+          </a>
+        </>
+      )
+    }
+    {
+      !contextTrail && pageLabel && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span class="text-[var(--text-secondary)]">{pageLabel}</span>
+        </>
+      )
+    }
+  </nav>
+</header>

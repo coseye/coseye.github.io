@@ -1,0 +1,933 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MetroArrow from '../components/MetroArrow.astro';
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const writing = (await getCollection('writing')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const jumpLinks = [
+  { href: '#who-am-i', label: 'who am i?' },
+  { href: '#experience', label: 'experience' },
+  { href: '#projects', label: 'projects' },
+  { href: '#writing', label: 'writing' },
+  { href: '#about', label: 'about' },
+] as const;
+---
+
+<BaseLayout
+  title={`${profile.name} · Applied Physics, AI & Systems`}
+  description={profile.bio}
+  activeNav="start"
+  fullBleed={true}
+  hasLockscreen={true}
+>
+  <!-- WP8 Lockscreen Curtain -->
+  <section
+    id="metro-lockscreen"
+    data-lockscreen
+    aria-label="Welcome lockscreen"
+    class="metro-lockscreen flex flex-col justify-between select-none"
+  >
+    <!-- Top-right WP status bar -->
+    <div class="flex items-center justify-end gap-2.5 px-6 pt-5 md:px-12 lg:px-16">
+      <span
+        data-lock-clock-small
+        class="text-[13px] font-normal tracking-wide text-[var(--text-secondary)]"
+      >
+        00:00
+      </span>
+      <svg
+        viewBox="0 0 20 10"
+        class="h-[10px] w-[20px] text-[var(--text-secondary)]"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="0.75" y="0.75" width="16.5" height="8.5" stroke="currentColor" stroke-width="1.2" />
+        <rect x="2.5" y="2.5" width="11.5" height="5" fill="currentColor" />
+        <rect x="17.5" y="3" width="2" height="4" fill="currentColor" />
+      </svg>
+    </div>
+
+    <!-- Bottom-left WP8 lockscreen stack + centered swipe hint -->
+    <div class="mt-auto px-6 pb-8 md:px-12 lg:px-16">
+      <div class="pb-12 sm:pb-16">
+        <h2
+          class="font-light lowercase text-[var(--text-primary)]"
+          style="font-size: var(--wp-huge); font-weight: 300; line-height: 0.85; letter-spacing: -0.03em;"
+        >
+          hi!
+        </h2>
+
+        <p
+          class="mt-4 font-light lowercase text-[var(--text-primary)]"
+          style="font-size: var(--wp-xl); font-weight: 300; line-height: 1.15;"
+        >
+          i&apos;m abhay sharma
+        </p>
+
+        <p
+          data-lock-date
+          class="mt-1.5 font-light lowercase text-[var(--text-secondary)]"
+          style="font-size: var(--wp-m); font-weight: 300;"
+        >
+          wednesday, december 9
+        </p>
+
+        <p class="mt-5 max-w-md text-[18px] font-light leading-snug text-[var(--text-secondary)] sm:text-[20px]">
+          <strong class="font-semibold text-[var(--metro-accent)]">applied physics · medical ai · edge hardware</strong>
+          {' '}— building computer vision, embedded devices and scientific simulations.
+        </p>
+      </div>
+
+      <div class="flex justify-center">
+        <button
+          type="button"
+          data-lockscreen-unlock
+          class="lock-hint inline-flex cursor-pointer flex-col items-center gap-1 text-[15px] font-light lowercase text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+        >
+          <svg
+            viewBox="0 0 14 8"
+            class="h-2.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <path d="M1.5 6.5L7 1.5l5.5 5" />
+          </svg>
+          <span>swipe up</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Unlocked Vertical Metro Flow -->
+  <div>
+    <!-- WP Panorama-style Header -->
+    <header data-feather class="pt-2 pl-6 md:pl-12 lg:pl-16">
+      <p
+        data-feather-item
+        style="--i: 0;"
+        class="pr-6 text-[13px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)] md:pr-12 lg:pr-16"
+      >
+        ABHAY SHARMA · APPLIED PHYSICS, AI &amp; SYSTEMS
+      </p>
+
+      <div data-feather-item style="--i: 1;" class="mt-2 overflow-hidden">
+        <h1
+          data-pano-title
+          class="whitespace-nowrap font-light lowercase text-[var(--text-primary)] select-none"
+          style="font-size: clamp(4.5rem, 14vw, 10rem); font-weight: 300; line-height: 0.9; letter-spacing: -0.04em; will-change: transform;"
+        >
+          {profile.shortName}
+        </h1>
+      </div>
+
+      <nav
+        data-feather-item
+        style="--i: 2;"
+        aria-label="Page sections"
+        class="mt-4 flex items-baseline gap-6 overflow-x-auto whitespace-nowrap pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:pr-12 lg:pr-16"
+      >
+        {
+          jumpLinks.map((item) => (
+            <a
+              href={item.href}
+              class="font-light lowercase text-[var(--text-primary)] opacity-55 transition-opacity duration-150 hover:opacity-100 no-underline"
+              style="font-size: var(--wp-l); font-weight: 300;"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <!-- Band 1: who am i? -->
+    <section
+      id="who-am-i"
+      data-feather
+      class="scroll-mt-6 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 pl-6 pt-14 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-8 md:pl-12 md:pt-20 lg:pl-16"
+    >
+      <div class="self-stretch">
+        <h2
+          class="metro-band-label font-light lowercase text-[var(--text-primary)]"
+          style="font-size: clamp(2.1rem, 4.2vw, 3.6rem); letter-spacing: -0.02em;"
+        >
+          who am i?
+        </h2>
+      </div>
+
+      <div class="min-w-0 pr-6 md:pr-12 lg:pr-16">
+        <p
+          data-feather-item
+          class="max-w-3xl font-light text-[var(--text-primary)]"
+          style="--i: 0; font-size: var(--wp-l); font-weight: 300; line-height: 1.35;"
+        >
+          Physics honours graduate (multi-stage coilgun thesis) and AI Team Lead at Medoc Health in Mohali, India. I design evaluation benchmarks, medical scan and lab-diagnostic pipelines, dermatology video-to-3D face scanning, and a wearable ESP32-S3 camera/voice assistant for doctors. Drawn to unlocking constrained hardware—and next, computationally limited problems in stellarator fusion and computational neuroscience.
+        </p>
+
+        <p
+          data-feather-item
+          style="--i: 1;"
+          class="mt-4 max-w-2xl text-[17px] font-light text-[var(--text-secondary)]"
+        >
+          <span class="font-semibold text-[var(--metro-accent)]">available</span> — {profile.availability}
+        </p>
+
+        <div
+          data-feather-item
+          style="--i: 2;"
+          class="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2"
+        >
+          <a
+            href={`mailto:${profile.email}`}
+            class="text-[var(--metro-accent)] transition-colors hover:text-[var(--text-primary)] no-underline"
+            style="font-size: var(--wp-m); font-weight: 400;"
+          >
+            {profile.email}
+          </a>
+          <button
+            type="button"
+            data-copy-email={profile.email}
+            class="cursor-pointer text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+          >
+            copy
+          </button>
+          {profile.github && (
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline no-underline"
+            >
+              <span>github</span>
+              <MetroArrow dir="up-right" />
+            </a>
+          )}
+          {profile.linkedin && (
+            <a
+              href={profile.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline no-underline"
+            >
+              <span>linkedin</span>
+              <MetroArrow dir="up-right" />
+            </a>
+          )}
+          {profile.resumeUrl && (
+            <a
+              href={withBase(profile.resumeUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline no-underline"
+            >
+              <span>resume</span>
+              <MetroArrow dir="up-right" />
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 2: experience -->
+    <section
+      id="experience"
+      data-feather
+      class="scroll-mt-6 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 pl-6 pt-14 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-8 md:pl-12 md:pt-20 lg:pl-16"
+    >
+      <div class="self-stretch">
+        <h2
+          class="metro-band-label font-light lowercase text-[var(--text-primary)]"
+          style="font-size: clamp(2.1rem, 4.2vw, 3.6rem); letter-spacing: -0.02em;"
+        >
+          experience
+        </h2>
+      </div>
+
+      <div class="min-w-0">
+        <div
+          data-feather-item
+          style="--i: 0;"
+          class="mb-5 flex items-center justify-between gap-4 pr-6 md:pr-12 lg:pr-16"
+        >
+          <span class="text-[15px] text-[var(--text-secondary)]">
+            0{profile.experience.length} roles · Medoc Health
+          </span>
+          <div class="hidden items-center gap-2.5 md:flex">
+            <button
+              type="button"
+              data-lane-prev="experience"
+              aria-label="Scroll experience left"
+              class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--metro-accent)]"
+            >
+              <MetroArrow dir="left" />
+            </button>
+            <button
+              type="button"
+              data-lane-next="experience"
+              aria-label="Scroll experience right"
+              class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--metro-accent)]"
+            >
+              <MetroArrow dir="right" />
+            </button>
+          </div>
+        </div>
+
+        <div data-lane="experience" class="metro-lane pb-2">
+          {
+            profile.experience.map((role, idx) => (
+              <article
+                data-feather-item
+                style={`--i: ${idx + 1};`}
+                class="w-[min(28rem,78vw)] pr-10"
+              >
+                <p class="text-[15px] font-semibold text-[var(--metro-accent)]">
+                  {role.period}
+                </p>
+                <h3
+                  class="mt-1 font-light leading-tight text-[var(--text-primary)]"
+                  style="font-size: var(--wp-xl); font-weight: 300;"
+                >
+                  {role.title}
+                </h3>
+                <p class="mt-1 text-[18px] font-light text-[var(--text-secondary)]">
+                  {role.company} · {role.location}
+                </p>
+                <p class="mt-3 text-[16px] leading-relaxed text-[var(--text-secondary)]">
+                  {role.summary}
+                </p>
+                <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed text-[var(--text-muted)]">
+                  {role.bullets.slice(0, 3).map((bullet) => (
+                    <li>– {bullet}</li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+          <div class="w-6 md:w-12 lg:w-16" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: projects -->
+    <section
+      id="projects"
+      data-feather
+      class="scroll-mt-6 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 pl-6 pt-14 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-8 md:pl-12 md:pt-20 lg:pl-16"
+    >
+      <div class="self-stretch">
+        <h2
+          class="metro-band-label font-light lowercase text-[var(--text-primary)]"
+          style="font-size: clamp(2.1rem, 4.2vw, 3.6rem); letter-spacing: -0.02em;"
+        >
+          projects
+        </h2>
+      </div>
+
+      <div class="min-w-0">
+        <div
+          data-feather-item
+          style="--i: 0;"
+          class="mb-5 flex items-center justify-between gap-4 pr-6 md:pr-12 lg:pr-16"
+        >
+          <span class="text-[15px] text-[var(--text-secondary)]">
+            {String(projects.length).padStart(2, '0')} projects
+          </span>
+          <div class="flex items-center gap-5">
+            <div class="hidden items-center gap-2.5 md:flex">
+              <button
+                type="button"
+                data-lane-prev="projects"
+                aria-label="Scroll projects left"
+                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--metro-accent)]"
+              >
+                <MetroArrow dir="left" />
+              </button>
+              <button
+                type="button"
+                data-lane-next="projects"
+                aria-label="Scroll projects right"
+                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--metro-accent)]"
+              >
+                <MetroArrow dir="right" />
+              </button>
+            </div>
+            <a
+              href={withBase('/projects')}
+              class="inline-flex items-center gap-1.5 text-[17px] font-normal lowercase text-[var(--metro-accent)] transition-colors hover:text-[var(--text-primary)] no-underline"
+            >
+              <span>all projects</span>
+              <MetroArrow dir="right" />
+            </a>
+          </div>
+        </div>
+
+        <div data-lane="projects" class="metro-lane pb-2">
+          {
+            projects.map((project, idx) => {
+              const num = String(idx + 1).padStart(2, '0');
+              const formattedDate = project.data.date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+              });
+              return (
+                <div
+                  data-feather-item
+                  style={`--i: ${idx + 1};`}
+                  class="w-[19.5rem] pr-8"
+                >
+                  <a
+                    href={withBase(`/projects/${project.id}`)}
+                    data-tilt
+                    class="group block no-underline"
+                  >
+                    <div
+                      class="wp-tile h-[150px] w-[19.5rem]"
+                      style={`--peek-delay: ${idx * 2.3}s;`}
+                    >
+                      <div class="wp-tile-track">
+                        <div class="wp-tile-face">
+                          <span class="text-[48px] font-light leading-none text-white">
+                            {num}
+                          </span>
+                          <span class="text-[15px] font-normal lowercase text-white">
+                            {project.data.domainLabel}
+                          </span>
+                        </div>
+                        <div class="wp-tile-face bg-black/15">
+                          <p class="line-clamp-3 text-[14px] font-light leading-snug text-white/95">
+                            {project.data.summary}
+                          </p>
+                          <div class="text-[14px] font-normal leading-tight text-white/90">
+                            <div>{project.data.status.toLowerCase()}</div>
+                            <div>{formattedDate.toLowerCase()}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <h3
+                      class="mt-3 font-light leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--metro-accent)]"
+                      style="font-size: var(--wp-ml); font-weight: 300;"
+                    >
+                      {project.data.title}
+                    </h3>
+                    <p class="mt-1 text-[15px] font-normal text-[var(--text-secondary)]">
+                      {project.data.domainLabel.toLowerCase()} · {project.data.date.getFullYear()}
+                    </p>
+                  </a>
+                </div>
+              );
+            })
+          }
+          <div class="w-6 md:w-12 lg:w-16" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: writing -->
+    <section
+      id="writing"
+      data-feather
+      class="scroll-mt-6 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 pl-6 pt-14 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-8 md:pl-12 md:pt-20 lg:pl-16"
+    >
+      <div class="self-stretch">
+        <h2
+          class="metro-band-label font-light lowercase text-[var(--text-primary)]"
+          style="font-size: clamp(2.1rem, 4.2vw, 3.6rem); letter-spacing: -0.02em;"
+        >
+          writing
+        </h2>
+      </div>
+
+      <div class="min-w-0">
+        <div
+          data-feather-item
+          style="--i: 0;"
+          class="mb-5 flex items-center justify-between gap-4 pr-6 md:pr-12 lg:pr-16"
+        >
+          <span class="text-[15px] text-[var(--text-secondary)]">
+            {String(writing.length).padStart(2, '0')} essays &amp; notes
+          </span>
+          <div class="flex items-center gap-5">
+            <div class="hidden items-center gap-2.5 md:flex">
+              <button
+                type="button"
+                data-lane-prev="writing"
+                aria-label="Scroll writing left"
+                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--metro-accent)]"
+              >
+                <MetroArrow dir="left" />
+              </button>
+              <button
+                type="button"
+                data-lane-next="writing"
+                aria-label="Scroll writing right"
+                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--metro-accent)]"
+              >
+                <MetroArrow dir="right" />
+              </button>
+            </div>
+            <a
+              href={withBase('/writing')}
+              class="inline-flex items-center gap-1.5 text-[17px] font-normal lowercase text-[var(--metro-accent)] transition-colors hover:text-[var(--text-primary)] no-underline"
+            >
+              <span>all writing</span>
+              <MetroArrow dir="right" />
+            </a>
+          </div>
+        </div>
+
+        <div data-lane="writing" class="metro-lane pb-2">
+          {
+            writing.map((post, idx) => {
+              const formattedDate = post.data.date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+              });
+              return (
+                <div
+                  data-feather-item
+                  style={`--i: ${idx + 1};`}
+                  class="w-[min(26rem,80vw)] pr-10"
+                >
+                  <a
+                    href={withBase(`/writing/${post.id}`)}
+                    data-tilt
+                    class="group block no-underline"
+                  >
+                    <h3
+                      class="font-light leading-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--metro-accent)]"
+                      style="font-size: var(--wp-xl); font-weight: 300;"
+                    >
+                      {post.data.title}
+                    </h3>
+                    <p class="mt-2 text-[15px] text-[var(--text-secondary)]">
+                      <span class="text-[var(--metro-accent)]">{post.data.categoryLabel.toLowerCase()}</span>
+                      {' · '}{post.data.readingTime} · {formattedDate.toLowerCase()}
+                    </p>
+                    <p class="mt-2.5 line-clamp-3 text-[16px] leading-relaxed text-[var(--text-secondary)]">
+                      {post.data.summary}
+                    </p>
+                  </a>
+                </div>
+              );
+            })
+          }
+          <div class="w-6 md:w-12 lg:w-16" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: about -->
+    <section
+      id="about"
+      data-feather
+      class="scroll-mt-6 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-4 pl-6 pt-14 md:grid-cols-[4.5rem_minmax(0,1fr)] md:gap-8 md:pl-12 md:pt-20 lg:pl-16"
+    >
+      <div class="self-stretch">
+        <h2
+          class="metro-band-label font-light lowercase text-[var(--text-primary)]"
+          style="font-size: clamp(2.1rem, 4.2vw, 3.6rem); letter-spacing: -0.02em;"
+        >
+          about
+        </h2>
+      </div>
+
+      <div class="min-w-0 space-y-10 pr-6 md:pr-12 lg:pr-16">
+        <!-- Education -->
+        <div data-feather-item style="--i: 0;">
+          <h3
+            class="font-light lowercase text-[var(--metro-accent)]"
+            style="font-size: var(--wp-ml); font-weight: 300;"
+          >
+            education
+          </h3>
+          <p
+            class="mt-2 font-light text-[var(--text-primary)]"
+            style="font-size: var(--wp-l); font-weight: 300;"
+          >
+            {profile.education.degree}
+          </p>
+          <p class="mt-1 text-[17px] font-light text-[var(--text-secondary)]">
+            {profile.education.institution} · {profile.education.period}
+          </p>
+          <p class="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--text-secondary)]">
+            Thesis: {profile.education.thesis}
+          </p>
+        </div>
+
+        <!-- Toolkit -->
+        <div data-feather-item style="--i: 1;">
+          <h3
+            class="font-light lowercase text-[var(--metro-accent)]"
+            style="font-size: var(--wp-ml); font-weight: 300;"
+          >
+            toolkit
+          </h3>
+          <div class="mt-3 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {
+              profile.skills.map((group) => (
+                <div>
+                  <h4 class="text-[17px] font-semibold text-[var(--text-primary)]">
+                    {group.group}
+                  </h4>
+                  <p class="mt-1 text-[16px] leading-relaxed text-[var(--text-secondary)]">
+                    {group.items.join(' · ')}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Exploring -->
+        <div data-feather-item style="--i: 2;">
+          <h3
+            class="font-light lowercase text-[var(--metro-accent)]"
+            style="font-size: var(--wp-ml); font-weight: 300;"
+          >
+            exploring
+          </h3>
+          <div class="mt-3 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {
+              profile.roadmapTracks.map((track) => (
+                <div>
+                  <div class="flex flex-wrap items-baseline gap-x-3">
+                    <h4 class="text-[18px] font-normal text-[var(--text-primary)]">
+                      {track.title}
+                    </h4>
+                    <span class="text-[14px] font-normal lowercase text-[var(--metro-accent)]">
+                      {track.horizon.toLowerCase()}
+                    </span>
+                  </div>
+                  <p class="mt-1 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                    {track.scope}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Closing line -->
+        <div
+          data-feather-item
+          style="--i: 3;"
+          class="flex flex-wrap items-baseline justify-between gap-4 pt-4"
+        >
+          <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            <a
+              href={`mailto:${profile.email}`}
+              class="text-[var(--metro-accent)] transition-colors hover:text-[var(--text-primary)] no-underline"
+              style="font-size: var(--wp-m); font-weight: 400;"
+            >
+              {profile.email}
+            </a>
+            <button
+              type="button"
+              data-copy-email={profile.email}
+              class="cursor-pointer text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+            >
+              copy
+            </button>
+            {profile.github && (
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline no-underline"
+              >
+                <span>github</span>
+                <MetroArrow dir="up-right" />
+              </a>
+            )}
+            {profile.resumeUrl && (
+              <a
+                href={withBase(profile.resumeUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[17px] font-light lowercase text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline no-underline"
+              >
+                <span>resume</span>
+                <MetroArrow dir="up-right" />
+              </a>
+            )}
+          </div>
+
+          <a
+            href={withBase('/about')}
+            class="inline-flex items-center gap-2 text-[17px] font-normal lowercase text-[var(--metro-accent)] transition-colors hover:text-[var(--text-primary)] no-underline"
+          >
+            <span>{profile.resumeUrl ? 'full profile & cv' : 'full profile'}</span>
+            <MetroArrow dir="right" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const lockscreen = document.querySelector<HTMLElement>('[data-lockscreen]');
+  const unlockBtn = document.querySelector<HTMLButtonElement>('[data-lockscreen-unlock]');
+  const replayBtns = document.querySelectorAll<HTMLButtonElement>('[data-lockscreen-replay]');
+  const clockSmallEl = document.querySelector<HTMLElement>('[data-lock-clock-small]');
+  const dateEl = document.querySelector<HTMLElement>('[data-lock-date]');
+  const panoTitle = document.querySelector<HTMLElement>('[data-pano-title]');
+  const tray = document.querySelector<HTMLElement>('[data-appbar-tray]');
+  const moreBtn = document.querySelector<HTMLButtonElement>('[data-appbar-more]');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  function updateClock() {
+    const now = new Date();
+    if (clockSmallEl) {
+      clockSmallEl.textContent = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+    }
+    if (dateEl) {
+      dateEl.textContent = now
+        .toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        })
+        .toLowerCase();
+    }
+  }
+  updateClock();
+  window.setInterval(updateClock, 30000);
+
+  // Feather entrance
+  let featherObserver: IntersectionObserver | null = null;
+  function startFeathers() {
+    if (!root.classList.contains('metro-motion')) return;
+    featherObserver?.disconnect();
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-feather]'));
+    const pending: HTMLElement[] = [];
+
+    sections.forEach((sec) => {
+      if (sec.classList.contains('is-in')) return;
+      const rect = sec.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        sec.classList.add('is-in');
+      } else {
+        pending.push(sec);
+      }
+    });
+
+    if (pending.length === 0) return;
+    featherObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            featherObserver?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+    );
+    pending.forEach((sec) => featherObserver!.observe(sec));
+  }
+
+  let unlocked = root.dataset.lockscreenUnlocked === 'true';
+  let scrollGuardActive = false;
+  let unlockTimer = 0;
+  let stayTimer = 0;
+
+  if (unlocked || !lockscreen) {
+    startFeathers();
+  }
+
+  function unlock() {
+    if (unlocked || !lockscreen) return;
+    unlocked = true;
+    scrollGuardActive = !prefersReduced;
+    try {
+      sessionStorage.setItem('metro-wp8-unlocked', '1');
+    } catch {
+      // ignore storage errors
+    }
+    lockscreen.style.transform = '';
+    lockscreen.classList.remove('is-dragging');
+    lockscreen.classList.add('is-unlocking');
+    lockscreen.setAttribute('aria-hidden', 'true');
+    window.clearTimeout(unlockTimer);
+    window.clearTimeout(stayTimer);
+    unlockTimer = window.setTimeout(
+      () => {
+        root.dataset.lockscreenUnlocked = 'true';
+        startFeathers();
+      },
+      prefersReduced ? 0 : 920
+    );
+    stayTimer = window.setTimeout(
+      () => {
+        root.classList.remove('is-locked');
+        scrollGuardActive = false;
+      },
+      prefersReduced ? 0 : 1420
+    );
+  }
+
+  function engageLockscreen() {
+    if (!lockscreen) return;
+    window.clearTimeout(unlockTimer);
+    window.clearTimeout(stayTimer);
+    scrollGuardActive = false;
+    unlocked = false;
+    try {
+      sessionStorage.removeItem('metro-wp8-unlocked');
+    } catch {
+      // ignore
+    }
+    if (tray && moreBtn) {
+      tray.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.querySelectorAll('[data-feather]').forEach((el) => el.classList.remove('is-in'));
+    delete root.dataset.lockscreenUnlocked;
+    lockscreen.style.transform = '';
+    lockscreen.classList.remove('is-unlocking', 'is-dragging');
+    lockscreen.setAttribute('aria-hidden', 'false');
+    root.classList.add('is-locked');
+    updateClock();
+  }
+
+  if (lockscreen) {
+    let startY = 0;
+    let startTime = 0;
+    let lastDy = 0;
+    let isDragging = false;
+
+    lockscreen.addEventListener('pointerdown', (e) => {
+      if (unlocked || e.button > 0) return;
+      startY = e.clientY;
+      startTime = performance.now();
+      lastDy = 0;
+      isDragging = true;
+      lockscreen.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging || unlocked) return;
+      lastDy = e.clientY - startY;
+      lockscreen.style.transform = `translate3d(0, ${Math.min(0, lastDy)}px, 0)`;
+    });
+
+    const endDrag = () => {
+      if (!isDragging || unlocked) return;
+      isDragging = false;
+      lockscreen.classList.remove('is-dragging');
+      const dt = Math.max(1, performance.now() - startTime);
+      const velocityUp = -lastDy / dt;
+      if (Math.abs(lastDy) < 6 || -lastDy > window.innerHeight * 0.18 || velocityUp > 0.6) {
+        unlock();
+      } else {
+        lockscreen.style.transform = '';
+      }
+    };
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    unlockBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlock();
+    });
+
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!unlocked || scrollGuardActive) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener('keydown', (e) => {
+      if (unlocked && !scrollGuardActive) return;
+      if (['Enter', ' ', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        e.preventDefault();
+        if (!unlocked) unlock();
+      }
+    });
+  }
+
+  // Global wheel handler: unlock on lockscreen, block during 920ms+500ms stay, then 0.5x direct scroll speed
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (!unlocked) {
+        if (e.deltaY > 8) {
+          e.preventDefault();
+          unlock();
+        }
+        return;
+      }
+      if (scrollGuardActive) {
+        e.preventDefault();
+        return;
+      }
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      window.scrollBy({ top: e.deltaY * 0.5, behavior: 'instant' });
+    },
+    { passive: false }
+  );
+
+  replayBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      engageLockscreen();
+    });
+  });
+
+  // Panorama title drift on vertical scroll
+  if (panoTitle && !prefersReduced) {
+    let panoRaf = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (panoRaf) return;
+        panoRaf = requestAnimationFrame(() => {
+          panoRaf = 0;
+          const shift = Math.min(window.scrollY * 0.25, 200);
+          panoTitle.style.transform = `translate3d(${-shift.toFixed(1)}px, 0, 0)`;
+        });
+      },
+      { passive: true }
+    );
+  }
+
+  // Horizontal lane prev/next button controls
+  document.querySelectorAll<HTMLButtonElement>('[data-lane-prev], [data-lane-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.lanePrev || btn.dataset.laneNext;
+      if (!target) return;
+      const lane = document.querySelector<HTMLElement>(`[data-lane="${target}"]`);
+      if (!lane) return;
+      const dir = btn.hasAttribute('data-lane-prev') ? -1 : 1;
+      lane.scrollBy({
+        left: dir * lane.clientWidth * 0.8,
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+    });
+  });
+</script>

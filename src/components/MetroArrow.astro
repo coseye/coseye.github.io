@@ -1,0 +1,23 @@
+---
+export interface Props {
+  dir?: 'right' | 'left' | 'up-right';
+  class?: string;
+}
+
+const { dir = 'right', class: extraClass = '' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 12 12"
+  class:list={['h-3 w-3 shrink-0', extraClass]}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  aria-hidden="true"
+>
+  {dir === 'right' && <path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" />}
+  {dir === 'left' && <path d="M10 6H2M5.5 2.5L2 6l3.5 3.5" />}
+  {dir === 'up-right' && <path d="M3 9L9 3M4.5 3H9v4.5" />}
+</svg>

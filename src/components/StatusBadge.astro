@@ -1,0 +1,17 @@
+---
+export interface Props {
+  status: string;
+}
+
+const { status } = Astro.props;
+const isDone = status === 'Completed';
+---
+
+<span class="inline-flex items-center gap-2 text-[var(--text-secondary)]">
+  <span
+    class="inline-block h-1.5 w-1.5 shrink-0"
+    style={`background-color: ${isDone ? 'var(--text-muted)' : 'var(--metro-accent)'};`}
+    aria-hidden="true"
+  ></span>
+  <span>{status}</span>
+</span>

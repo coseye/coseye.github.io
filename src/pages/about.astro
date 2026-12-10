@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MetroArrow from '../components/MetroArrow.astro';
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout
+  title={`About · ${profile.name}`}
+  description={`Experience, education, skills, and STEM roadmap for ${profile.name}.`}
+  activeNav="about"
+>
+  <div class="max-w-[48rem] space-y-16">
+    <!-- Intro -->
+    <section class="metro-enter" style="--stagger: 0;">
+      <h1
+        class="font-extralight lowercase leading-none tracking-[-0.035em] text-[var(--text-primary)]"
+        style="font-size: var(--type-pivot);"
+      >
+        about
+      </h1>
+
+      <p class="mt-6 text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+        {profile.bio}
+      </p>
+
+      <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        <strong class="font-semibold text-[var(--metro-accent)]">Available:</strong> {profile.availability}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono-label text-xs uppercase tracking-[0.08em]">
+        <a
+          href={`mailto:${profile.email}`}
+          class="text-[var(--metro-accent)] hover:text-[var(--text-primary)] no-underline"
+        >
+          {profile.email}
+        </a>
+        <button
+          type="button"
+          data-copy-email={profile.email}
+          class="cursor-pointer border border-[var(--border-strong)] px-2.5 py-1 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--text-primary)]"
+        >
+          copy email
+        </button>
+        {profile.github && (
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--metro-accent)] no-underline"
+          >
+            <span>GitHub</span>
+            <MetroArrow dir="up-right" />
+          </a>
+        )}
+        {profile.linkedin && (
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--metro-accent)] no-underline"
+          >
+            <span>LinkedIn</span>
+            <MetroArrow dir="up-right" />
+          </a>
+        )}
+        {profile.resumeUrl && (
+          <a
+            href={withBase(profile.resumeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--metro-accent)] no-underline"
+          >
+            <span>Resume</span>
+            <MetroArrow dir="up-right" />
+          </a>
+        )}
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="metro-enter" style="--stagger: 1;">
+      <h2 class="mb-7 text-3xl font-extralight lowercase tracking-tight text-[var(--text-primary)]">
+        experience
+      </h2>
+
+      <div class="space-y-10">
+        {
+          profile.experience.map((role, idx) => (
+            <div
+              class={idx === 0 ? 'pl-5' : ''}
+              style={idx === 0 ? 'border-left: 2px solid var(--metro-accent);' : undefined}
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-xl font-light text-[var(--text-primary)]">
+                  {role.title} <span class="text-[var(--text-muted)]">·</span>{' '}
+                  <span class="text-[var(--text-secondary)]">{role.company}</span>
+                </h3>
+                <span class="font-mono-label text-xs text-[var(--text-muted)]">
+                  {role.period} · {role.location}
+                </span>
+              </div>
+
+              {role.statusNote && (
+                <p class="mt-1 font-mono-label text-[11px] text-[var(--text-muted)]">
+                  {role.statusNote}
+                </p>
+              )}
+
+              <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                {role.summary}
+              </p>
+
+              <ul class="mt-4 space-y-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {role.bullets.map((bullet) => (
+                  <li class="flex items-start gap-2.5">
+                    <span
+                      class="mt-2 inline-block h-1 w-1 shrink-0 bg-[var(--metro-accent)]"
+                      aria-hidden="true"
+                    />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="metro-enter" style="--stagger: 2;">
+      <h2 class="mb-7 text-3xl font-extralight lowercase tracking-tight text-[var(--text-primary)]">
+        education
+      </h2>
+
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-xl font-light text-[var(--text-primary)]">
+            {profile.education.degree}
+          </h3>
+          <span class="font-mono-label text-xs text-[var(--text-muted)]">
+            {profile.education.period} · {profile.education.location}
+          </span>
+        </div>
+
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">{profile.education.institution}</p>
+
+        <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          <strong class="font-medium text-[var(--text-primary)]">Thesis:</strong> {profile.education.thesis}
+        </p>
+
+        <p class="mt-3 font-mono-label text-xs text-[var(--text-muted)]">
+          Coursework: {profile.education.coursework.join(' · ')}
+        </p>
+      </div>
+    </section>
+
+    <!-- Technical Stack -->
+    <section class="metro-enter" style="--stagger: 3;">
+      <h2 class="mb-7 text-3xl font-extralight lowercase tracking-tight text-[var(--text-primary)]">
+        technical stack
+      </h2>
+
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2">
+        {
+          profile.skills.map((group) => (
+            <div>
+              <h3 class="font-mono-label text-xs uppercase tracking-[0.09em] text-[var(--metro-accent)]">
+                {group.group}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {group.items.join(' · ')}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Long-Term Lab Roadmap -->
+    <section id="roadmap" class="metro-enter scroll-mt-8" style="--stagger: 4;">
+      <h2 class="mb-3 text-3xl font-extralight lowercase tracking-tight text-[var(--text-primary)]">
+        lab roadmap
+      </h2>
+      <p class="mb-8 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        Active research themes and long-term engineering directions—combining applied medical AI and edge systems with physics simulations and computational neuroscience.
+      </p>
+
+      <div class="space-y-7">
+        {
+          profile.roadmapTracks.map((track) => (
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-lg font-light text-[var(--text-primary)]">{track.title}</h3>
+                <span class="font-mono-label text-[11px] text-[var(--metro-accent)]">
+                  {track.horizon}
+                </span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">{track.scope}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

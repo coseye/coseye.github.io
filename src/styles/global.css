@@ -1,0 +1,339 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "./tokens.css";
+@import "./prose.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: var(--radius);
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition:
+    background-color var(--dur-med) var(--ease-metro),
+    color var(--dur-med) var(--ease-metro);
+}
+
+main {
+  flex: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--metro-accent);
+  outline-offset: 2px;
+}
+
+.font-mono-label {
+  font-family: var(--font-sans);
+}
+
+/* ==========================================================================
+   Windows Phone Lockscreen, Rotated Spine Labels, Lanes & Metro Motion
+   ========================================================================== */
+
+/* Lockscreen (WP8) */
+html.is-locked,
+html.is-locked body {
+  overflow: hidden;
+  height: 100%;
+}
+
+.metro-lockscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg-canvas);
+  touch-action: none;
+  transition: transform 920ms var(--ease-metro);
+  will-change: transform;
+}
+
+.metro-lockscreen.is-dragging {
+  transition: none;
+}
+
+.metro-lockscreen.is-unlocking {
+  transform: translate3d(0, -100%, 0);
+  pointer-events: none;
+}
+
+html[data-lockscreen-unlocked='true'] .metro-lockscreen {
+  display: none;
+}
+
+@keyframes lockHintBob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.lock-hint {
+  animation: lockHintBob 2.4s var(--ease-metro) infinite;
+}
+
+/* Rotated spine label, sticky inside its band */
+.metro-band-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  line-height: 0.9;
+  position: sticky;
+  top: 1.5rem;
+}
+
+/* Lanes bleed to the viewport's right edge */
+.metro-lane {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.metro-lane::-webkit-scrollbar {
+  display: none;
+}
+
+.metro-lane > * {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+/* Feather entrance (only when JS adds html.metro-motion) */
+@keyframes metroFeatherIn {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-68deg) translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.metro-motion [data-feather] [data-feather-item] {
+  opacity: 0;
+  transform-origin: 0 50%;
+}
+
+html.metro-motion [data-feather].is-in [data-feather-item] {
+  animation: metroFeatherIn 1040ms var(--ease-metro) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* Live tile peek (fixed-height faces so nothing clips mid-text) */
+.wp-tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--metro-accent);
+  color: #fff;
+}
+
+.wp-tile-track {
+  height: 200%;
+  display: flex;
+  flex-direction: column;
+  animation: liveTilePeek 9s var(--ease-metro) infinite;
+  animation-delay: var(--peek-delay, 0s);
+}
+
+.wp-tile-face {
+  height: 50%;
+  flex-shrink: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wp-tile:hover .wp-tile-track,
+a:focus-visible .wp-tile-track {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   Directional Pivot Slide & Feather Entrance
+   ========================================================================== */
+
+@keyframes metroSlideIn {
+  from {
+    opacity: 0.78;
+    transform: translate3d(8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.metro-enter {
+  animation: metroSlideIn 220ms var(--ease-metro) both;
+  animation-delay: calc(var(--stagger, 0) * 20ms);
+}
+
+@keyframes pivotSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pivotSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pivot-slide-from-right {
+  animation: pivotSlideFromRight var(--dur-med) var(--ease-metro) forwards;
+}
+
+.pivot-slide-from-left {
+  animation: pivotSlideFromLeft var(--dur-med) var(--ease-metro) forwards;
+}
+
+/* ==========================================================================
+   Tactile Start Tile Tilt & Calm Live Tile
+   ========================================================================== */
+
+.metro-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform var(--dur-fast) var(--ease-metro),
+    filter var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+  text-decoration: none;
+}
+
+.metro-tile--accent:hover {
+  filter: brightness(1.08);
+}
+
+.metro-tile--muted:hover {
+  background-color: var(--bg-tile-hover) !important;
+}
+
+.metro-tile:active {
+  transform: perspective(900px) scale(0.982);
+}
+
+@keyframes liveTilePeek {
+  0%,
+  40% {
+    transform: translateY(0%);
+  }
+  48%,
+  88% {
+    transform: translateY(-50%);
+  }
+  96%,
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.live-tile-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.live-tile-track {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 200%;
+  animation: liveTilePeek 10s var(--ease-metro) infinite;
+}
+
+.metro-tile:hover .live-tile-track,
+.metro-tile:focus-within .live-tile-track {
+  animation-play-state: paused;
+}
+
+.live-tile-face {
+  position: relative;
+  width: 100%;
+  height: 50%;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Windows Phone Bottom App Bar
+   ========================================================================== */
+
+.metro-appbar {
+  transition:
+    transform var(--dur-med) var(--ease-metro),
+    opacity var(--dur-med) var(--ease-metro);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-enter,
+  .pivot-slide-from-right,
+  .pivot-slide-from-left {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+
+  .live-tile-track,
+  .lock-hint,
+  .wp-tile-track {
+    animation: none;
+    transform: translateY(0%);
+  }
+
+  html.metro-motion [data-feather] [data-feather-item] {
+    opacity: 1;
+    animation: none;
+  }
+
+  .metro-tile,
+  .metro-tile:active,
+  .metro-appbar,
+  .metro-lockscreen {
+    transition: none;
+    transform: none;
+  }
+}

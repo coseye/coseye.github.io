@@ -1,0 +1,230 @@
+---
+import { withBase } from '../utils/url';
+import { profile } from '../data/profile';
+import MetroArrow from './MetroArrow.astro';
+
+export interface Props {
+  activeNav?: 'start' | 'projects' | 'writing' | 'about' | 'none';
+  fullBleed?: boolean;
+  showLockReplay?: boolean;
+}
+
+const { activeNav = 'start', fullBleed = false, showLockReplay = false } = Astro.props;
+
+const innerContainerClass = fullBleed
+  ? 'w-full px-6 md:px-12 lg:px-16'
+  : 'mx-auto w-full max-w-[var(--container-max)] px-6 sm:px-10';
+
+const navItems = [
+  { id: 'start', label: 'start', href: withBase('/') },
+  { id: 'projects', label: 'projects', href: withBase('/projects') },
+  { id: 'writing', label: 'writing', href: withBase('/writing') },
+  { id: 'about', label: 'about', href: withBase('/about') },
+] as const;
+
+const accents = [
+  { id: 'cyan', color: '#0e7cb8', label: 'Cyan' },
+  { id: 'cobalt', color: '#0050ef', label: 'Cobalt' },
+  { id: 'teal', color: '#008f8d', label: 'Teal' },
+  { id: 'emerald', color: '#008200', label: 'Emerald' },
+  { id: 'amber', color: '#b85d00', label: 'Amber' },
+] as const;
+---
+
+<!-- Persistent Windows Phone Bottom App Bar -->
+<div
+  data-metro-appbar
+  class="metro-appbar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+>
+  <!-- Expandable WP7 Drawer Tray -->
+  <div
+    data-appbar-tray
+    hidden
+    class="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+  >
+    <div class={`${innerContainerClass} flex flex-wrap items-center justify-between gap-4 py-4`}>
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-label text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            theme
+          </span>
+          <button
+            type="button"
+            data-set-theme="dark"
+            class="cursor-pointer px-2 py-1 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            dark
+          </button>
+          <button
+            type="button"
+            data-set-theme="light"
+            class="cursor-pointer px-2 py-1 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            light
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="font-mono-label text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            accent
+          </span>
+          <div class="flex items-center gap-1.5" role="group" aria-label="Metro accent color">
+            {
+              accents.map((acc) => (
+                <button
+                  type="button"
+                  data-set-accent={acc.id}
+                  aria-label={`Set ${acc.label} accent`}
+                  title={acc.label}
+                  class="h-5 w-5 cursor-pointer border-2 border-transparent transition-transform duration-150 hover:scale-110"
+                  style={`background-color: ${acc.color};`}
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <a
+          href={`mailto:${profile.email}`}
+          class="font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--metro-accent)] hover:text-[var(--text-primary)] no-underline"
+        >
+          {profile.email}
+        </a>
+        <button
+          type="button"
+          data-copy-email={profile.email}
+          class="cursor-pointer border border-[var(--border-strong)] px-2 py-0.5 font-mono-label text-[10px] uppercase tracking-[0.08em] text-[var(--text-secondary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--text-primary)]"
+        >
+          copy
+        </button>
+        {showLockReplay && (
+          <button
+            type="button"
+            data-lockscreen-replay
+            class="cursor-pointer border border-[var(--border-strong)] px-2 py-0.5 font-mono-label text-[10px] uppercase tracking-[0.08em] text-[var(--text-secondary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--text-primary)]"
+          >
+            lockscreen
+          </button>
+        )}
+        {profile.github && (
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)] hover:text-[var(--metro-accent)] no-underline"
+          >
+            <span>github</span>
+            <MetroArrow dir="up-right" />
+          </a>
+        )}
+        {profile.linkedin && (
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)] hover:text-[var(--metro-accent)] no-underline"
+          >
+            <span>linkedin</span>
+            <MetroArrow dir="up-right" />
+          </a>
+        )}
+        {profile.resumeUrl && (
+          <a
+            href={withBase(profile.resumeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-mono-label text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)] hover:text-[var(--metro-accent)] no-underline"
+          >
+            <span>resume</span>
+            <MetroArrow dir="up-right" />
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Bottom Bar Row -->
+  <div class={`${innerContainerClass} flex items-center justify-between gap-4 py-3`}>
+    <nav
+      aria-label="Primary"
+      data-appbar-parallax
+      class="flex items-center gap-4 sm:gap-8"
+      style="will-change: transform;"
+    >
+      {
+        navItems.map((item) => {
+          const isActive = activeNav === item.id;
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'text-base font-light lowercase tracking-tight transition-colors duration-150 no-underline sm:text-lg',
+                isActive
+                  ? 'text-[var(--metro-accent)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      {showLockReplay && (
+        <button
+          type="button"
+          data-lockscreen-replay
+          aria-label="Show lockscreen"
+          title="Show lockscreen"
+          class="flex h-7 w-7 cursor-pointer items-center justify-center border border-[var(--border-strong)] text-[var(--text-secondary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--text-primary)]"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            class="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            aria-hidden="true"
+          >
+            <rect x="3" y="7" width="10" height="7" />
+            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+          </svg>
+        </button>
+      )}
+
+      <button
+        type="button"
+        data-theme-quick-toggle
+        aria-label="Toggle dark or light theme"
+        title="Toggle theme"
+        class="flex h-7 w-7 cursor-pointer items-center justify-center border border-[var(--border-strong)] font-mono-label text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[var(--metro-accent)] hover:text-[var(--text-primary)]"
+      >
+        <svg
+          data-theme-glyph
+          viewBox="0 0 16 16"
+          class="h-3.5 w-3.5"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" />
+          <path d="M8 2a6 6 0 0 0 0 12V2Z" fill="currentColor" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-appbar-more
+        aria-expanded="false"
+        aria-label="Theme, accent, and contact options"
+        class="cursor-pointer px-2 py-1 font-mono-label text-xs tracking-[0.2em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+      >
+        •••
+      </button>
+    </div>
+  </div>
+</div>

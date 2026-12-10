@@ -1,0 +1,71 @@
+---
+export interface Props {
+  href?: string;
+  size?: '1x1' | '2x1';
+  variant?: 'accent' | 'muted';
+  label: string;
+  live?: boolean;
+  stagger?: number;
+  class?: string;
+}
+
+const {
+  href,
+  size = '1x1',
+  variant = 'accent',
+  label,
+  live = false,
+  stagger = 0,
+  class: extraClass = '',
+} = Astro.props;
+
+const sizeClasses: Record<string, string> = {
+  '1x1': 'col-span-1 h-[116px] sm:h-[126px]',
+  '2x1': 'col-span-2 h-[116px] sm:h-[126px]',
+};
+
+const variantStyle =
+  variant === 'accent'
+    ? 'background-color: var(--metro-accent); color: var(--tile-on-accent);'
+    : 'background-color: var(--bg-tile-muted); color: var(--text-primary);';
+
+const variantClass = variant === 'accent' ? 'metro-tile--accent' : 'metro-tile--muted';
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  href={href}
+  data-metro-tile
+  class:list={['metro-tile metro-enter select-none', variantClass, sizeClasses[size], extraClass]}
+  style={`${variantStyle} --stagger: ${stagger};`}
+>
+  {
+    live ? (
+      <div class="live-tile-viewport">
+        <div class="live-tile-track">
+          <div class="live-tile-face flex flex-col justify-between p-3.5 sm:p-4">
+            <div class="my-auto">
+              <slot />
+            </div>
+            <span class="text-[13px] font-medium lowercase tracking-wide opacity-95">
+              {label}
+            </span>
+          </div>
+
+          <div class="live-tile-face flex flex-col justify-between bg-black/15 p-3.5 sm:p-4">
+            <slot name="back" />
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div class="flex h-full w-full flex-col justify-between p-3.5 sm:p-4">
+        <div class="my-auto">
+          <slot />
+        </div>
+        <span class="text-[13px] font-medium lowercase tracking-wide opacity-95">
+          {label}
+        </span>
+      </div>
+    )
+  }
+</Tag>

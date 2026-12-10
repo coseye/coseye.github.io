@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing');
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.summary}
+  backHref="/writing"
+  backLabel="writing"
+  activeNav="writing"
+  date={post.data.date}
+  eyebrow={post.data.categoryLabel}
+  readingTime={post.data.readingTime}
+  tags={post.data.tags}
+  accent={post.data.accent}
+>
+  <Content />
+</ArticleLayout>

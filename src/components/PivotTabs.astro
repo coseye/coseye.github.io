@@ -1,0 +1,115 @@
+---
+export interface PivotItem {
+  value: string;
+  label: string;
+  count?: number;
+}
+
+export interface Props {
+  items: PivotItem[];
+  paramName?: string;
+  targetSelector?: string;
+  listSelector?: string;
+}
+
+const {
+  items,
+  paramName = 'filter',
+  targetSelector = '[data-filter-item]',
+  listSelector = '[data-pivot-list]',
+} = Astro.props;
+---
+
+<div
+  class="mb-10"
+  data-pivot-root
+  data-param-name={paramName}
+  data-target-selector={targetSelector}
+  data-list-selector={listSelector}
+>
+  <div
+    class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pb-2 sm:flex-nowrap sm:gap-x-8 sm:overflow-x-auto sm:whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    role="tablist"
+    aria-label="Category filter"
+  >
+    {
+      items.map((item, idx) => (
+        <button
+          type="button"
+          role="tab"
+          data-pivot-index={idx}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-pivot-tab={item.value}
+          class:list={[
+            'cursor-pointer font-extralight lowercase tracking-tight text-[var(--text-primary)] transition-opacity duration-150',
+            idx === 0 ? 'opacity-100' : 'opacity-55 hover:opacity-90',
+          ]}
+          style="font-size: var(--type-pivot); line-height: 1.08;"
+        >
+          {item.label}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pivot-root]').forEach((root) => {
+    const paramName = root.dataset.paramName || 'filter';
+    const targetSelector = root.dataset.targetSelector || '[data-filter-item]';
+    const listSelector = root.dataset.listSelector || '[data-pivot-list]';
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pivot-tab]'));
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(targetSelector));
+    const listEl = document.querySelector<HTMLElement>(listSelector);
+    let currentIdx = 0;
+
+    function applyFilter(value: string, nextIdx: number, updateUrl = true, animate = false) {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.pivotTab === value;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.classList.toggle('opacity-100', active);
+        tab.classList.toggle('opacity-55', !active);
+      });
+
+      targets.forEach((item) => {
+        const itemVal = item.dataset.filterValue || '';
+        const match = value === 'all' || itemVal === value;
+        item.hidden = !match;
+      });
+
+      if (animate && listEl && nextIdx !== currentIdx) {
+        const cls = nextIdx > currentIdx ? 'pivot-slide-from-right' : 'pivot-slide-from-left';
+        listEl.classList.remove('pivot-slide-from-right', 'pivot-slide-from-left');
+        void listEl.offsetWidth;
+        listEl.classList.add(cls);
+      }
+
+      currentIdx = nextIdx;
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (value === 'all') {
+          url.searchParams.delete(paramName);
+        } else {
+          url.searchParams.set(paramName, value);
+        }
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        const val = tab.dataset.pivotTab || 'all';
+        applyFilter(val, idx, true, true);
+      });
+    });
+
+    const initialParam = new URLSearchParams(window.location.search).get(paramName);
+    const initialIdx = tabs.findIndex((t) => t.dataset.pivotTab === initialParam);
+    if (initialIdx >= 0) {
+      applyFilter(tabs[initialIdx].dataset.pivotTab || 'all', initialIdx, false, false);
+    } else {
+      applyFilter('all', 0, false, false);
+    }
+  });
+</script>

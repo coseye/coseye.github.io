@@ -1,0 +1,188 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R /Annots [8 0 R 9 0 R] >>
+endobj
+4 0 obj
+<< /Length 7114 >>
+stream
+0.060 0.060 0.060 rg
+BT /F2 20.00 Tf 1 0 0 1 46.00 746.00 Tm (Abhay Sharma) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 46.00 729.00 Tm (Mohali, Punjab, India) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 134.87 729.00 Tm (   |   ) Tj ET
+0.055 0.486 0.722 rg
+BT /F1 9.20 Tf 1 0 0 1 153.55 729.00 Tm (abhaysharma77334@gmail.com) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 286.76 729.00 Tm (   |   ) Tj ET
+0.055 0.486 0.722 rg
+BT /F1 9.20 Tf 1 0 0 1 305.44 729.00 Tm (github.com/coseye) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.30 Tf 1 0 0 1 46.00 714.00 Tm (Research roles & freelance engineering  |  Applied AI, Computer Vision & Embedded Edge Systems) Tj ET
+0.055 0.486 0.722 rg
+BT /F2 10.50 Tf 1 0 0 1 46.00 694.00 Tm (EXPERIENCE) Tj ET
+0.820 0.820 0.820 RG
+0.60 w 46.00 689.50 m 566.00 689.50 l S
+0.060 0.060 0.060 rg
+BT /F2 10.00 Tf 1 0 0 1 46.00 675.50 Tm (Medoc Health) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 479.61 675.50 Tm (Apr. 2025 - Present) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.20 Tf 1 0 0 1 46.00 663.00 Tm (AI Team Lead  \(Promoted from AI & Hardware Intern | Tenure since Mar. 2024\)) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.20 Tf 1 0 0 1 502.43 663.00 Tm (Mohali, Punjab) Tj ET
+0.055 0.486 0.722 rg
+48.00 651.10 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 649.00 Tm (Lead a 5-engineer team \(2 testing/benchmarks, 2 modeling, 1 data eval\) owning system architecture and) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 636.60 Tm (evaluation criteria.) Tj ET
+0.055 0.486 0.722 rg
+48.00 624.30 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 622.20 Tm (Engineered a wearable camera/voice assistant for doctors, migrating from Raspberry Pi Zero 2 to an ESP32-S3) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 609.80 Tm (hybrid edge/cloud architecture and cutting latency from ~10s to ~2s.) Tj ET
+0.055 0.486 0.722 rg
+48.00 597.50 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 595.40 Tm (Built medical scan, lab-diagnostic classification, and prescription digitization \(OCR + NLP\) pipelines backed by) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 583.00 Tm (test benchmarks.) Tj ET
+0.055 0.486 0.722 rg
+48.00 570.70 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 568.60 Tm (Architected dermatology video-to-3D face scanning, progressing from photogrammetry to Gaussian Splatting +) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 556.20 Tm (virtual-camera remeshing.) Tj ET
+0.055 0.486 0.722 rg
+48.00 543.90 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 541.80 Tm (Designed a compact two-piece 3D-printed enclosure with sparse thermal scheduling, soldering, and assembly for) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 529.40 Tm (manufacturing.) Tj ET
+0.055 0.486 0.722 rg
+48.00 517.10 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 515.00 Tm (In development: leading architecture of an automated attendance system and AI assistance tools for radiology) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 502.60 Tm (reporting.) Tj ET
+0.060 0.060 0.060 rg
+BT /F2 10.00 Tf 1 0 0 1 46.00 483.20 Tm (Medoc Health) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 472.71 483.20 Tm (Mar. 2024 - Apr. 2025) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.20 Tf 1 0 0 1 46.00 470.70 Tm (AI & Hardware Intern) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.20 Tf 1 0 0 1 502.43 470.70 Tm (Mohali, Punjab) Tj ET
+0.055 0.486 0.722 rg
+48.00 458.80 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 456.70 Tm (Designed systematic testing protocols for computer vision pipelines and medical diagnostic reporting workflows.) Tj ET
+0.055 0.486 0.722 rg
+48.00 444.40 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 442.30 Tm (Bridged software AI models with embedded hardware and sensor peripherals, leading to promotion prior to) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 429.90 Tm (graduation.) Tj ET
+0.055 0.486 0.722 rg
+BT /F2 10.50 Tf 1 0 0 1 46.00 408.50 Tm (SELECTED PROJECTS & RESEARCH) Tj ET
+0.820 0.820 0.820 RG
+0.60 w 46.00 404.00 m 566.00 404.00 l S
+0.060 0.060 0.060 rg
+BT /F2 9.80 Tf 1 0 0 1 46.00 390.00 Tm (Multi-Stage Electromagnetic Coilgun \(B.Sc. Physics Thesis\)) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 526.35 390.00 Tm (May 2025) Tj ET
+0.055 0.486 0.722 rg
+48.00 379.10 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 377.00 Tm (Designed and built a multi-stage linear reluctance accelerator with high-voltage capacitive discharge circuitry,) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 364.60 Tm (optical gate sensing, and sequential stage-timing logic to mitigate suck-back.) Tj ET
+0.060 0.060 0.060 rg
+BT /F2 9.80 Tf 1 0 0 1 46.00 347.20 Tm (Multimodal Screening for Asbestos-Related Pulmonary & Pleural Disease) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 525.24 347.20 Tm (Nov. 2026) Tj ET
+0.055 0.486 0.722 rg
+48.00 336.30 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 334.20 Tm (Missingness-aware multimodal architecture combining occupational history, symptoms, and chest radiographs) Tj ET
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 321.80 Tm (with input quality gating, patient-level evaluation splits, and explicit abstention.) Tj ET
+0.055 0.486 0.722 rg
+BT /F2 10.50 Tf 1 0 0 1 46.00 300.40 Tm (EDUCATION) Tj ET
+0.820 0.820 0.820 RG
+0.60 w 46.00 295.90 m 566.00 295.90 l S
+0.060 0.060 0.060 rg
+BT /F2 10.00 Tf 1 0 0 1 46.00 281.90 Tm (Chandigarh University) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 475.38 281.90 Tm (Aug. 2021 - May 2025) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.30 Tf 1 0 0 1 46.00 269.40 Tm (Bachelor of Science \(Honours\) in Physics) Tj ET
+0.360 0.360 0.360 rg
+BT /F3 9.20 Tf 1 0 0 1 502.43 269.40 Tm (Mohali, Punjab) Tj ET
+0.055 0.486 0.722 rg
+48.00 257.50 3.00 3.00 re f
+0.060 0.060 0.060 rg
+BT /F1 9.20 Tf 1 0 0 1 58.00 255.40 Tm (Core Coursework: Quantum Mechanics, Statistical Physics, Applied Electronics, Calculus, Electromagnetism.) Tj ET
+0.055 0.486 0.722 rg
+BT /F2 10.50 Tf 1 0 0 1 46.00 234.00 Tm (TECHNICAL SKILLS) Tj ET
+0.820 0.820 0.820 RG
+0.60 w 46.00 229.50 m 566.00 229.50 l S
+0.060 0.060 0.060 rg
+BT /F2 9.20 Tf 1 0 0 1 46.00 215.50 Tm (Programming:) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 160.00 215.50 Tm (Python, C / C++ \(Embedded\), SQL, Bash) Tj ET
+0.060 0.060 0.060 rg
+BT /F2 9.20 Tf 1 0 0 1 46.00 201.50 Tm (AI & Vision:) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 160.00 201.50 Tm (PyTorch, TensorFlow, OpenCV, Scikit-Learn, NLP, OCR, 3D Reconstruction \(3DMM\)) Tj ET
+0.060 0.060 0.060 rg
+BT /F2 9.20 Tf 1 0 0 1 46.00 187.50 Tm (Hardware & Embedded:) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 160.00 187.50 Tm (ESP32-S3, Raspberry Pi Zero 2, Circuit Design, Soldering & Assembly, 3D Printing) Tj ET
+0.060 0.060 0.060 rg
+BT /F2 9.20 Tf 1 0 0 1 46.00 173.50 Tm (Systems & Workflow:) Tj ET
+0.360 0.360 0.360 rg
+BT /F1 9.20 Tf 1 0 0 1 160.00 173.50 Tm (Git / GitHub, Linux, Edge AI Optimization, Evaluation Harnesses) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [153.55 727.00 286.76 739.00] /Border [0 0 0] /A << /S /URI /URI (mailto:abhaysharma77334@gmail.com) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [305.44 727.00 386.77 739.00] /Border [0 0 0] /A << /S /URI /URI (https://github.com/coseye) >> >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000289 00000 n 
+0000007454 00000 n 
+0000007551 00000 n 
+0000007653 00000 n 
+0000007758 00000 n 
+0000007917 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+8068
+%%EOF
