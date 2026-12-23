@@ -1,0 +1,62 @@
+---
+title: "RPR_ecg-fm: Clean-Room ECG-FM Reproduction & Clinical Eval"
+shortTitle: "rpr_ecg-fm"
+summary: "Clean-room PyTorch reproduction of ECG-FM (4.09M params) with 4B WCR self-supervised pretraining (RLM + masked-token W2V + CMSC) on 500 Hz PTB-XL, locked Fold-10 bootstrap evaluation, and 3-lead/noise robustness suites."
+date: 2026-12-23
+domain: "medical-ai"
+domainLabel: "Medical AI"
+status: "Completed"
+accent: "teal"
+featured: true
+tileSize: "2x1"
+tags: ["PyTorch", "Self-Supervised Learning", "ECG", "PTB-XL", "Clinical Evaluation"]
+highlights:
+  - "R3 (+WCR): 0.9345 AUROC / 0.6034 AUPRC on locked PTB-XL Fold 10"
+  - "+0.0800 AUPRC & +0.1021 Rhythm AUROC at 10% labels vs. scratch"
+repoUrl: "https://github.com/coseye/RPR_ecg-fm"
+---
+
+> **Independence & Disclosure:** Built from scratch on open-access public data (**PTB-XL v1.0.3**, CC-BY 4.0) with fresh PyTorch code and locally measured results. Contains zero employer code, patient records, private model weights, or internal benchmark results. No legacy `fairseq-signals` runtime is required.
+
+## Overview
+
+`RPR_ecg-fm` is a clean-room PyTorch reproduction of **ECG-FM** (McKeen et al., 2024), scaled to **`ECG-FM-Mini` (`4.09M` params)** and paired with a clinical evaluation suite covering 17 PTB-XL targets (5 diagnostic + 12 rhythm) on **locked Fold 10** (`2,198` ECGs / `1,904` patients).
+
+All model selection, per-class F1 thresholds, and Temperature Scaling parameters are fitted strictly on **Fold 9** (`2,183` ECGs). Self-supervised pretraining sees **Folds 1–8 only** with zero patient overlap across splits.
+
+## Architecture & Option 4B WCR Pretraining
+
+Each 10-second 12-lead ECG at 500 Hz is split into two 5-second halves (`12 × 2500`, per-lead z-scored) and passed through a shared encoder:
+
+1. **Random Lead Masking (RLM):** Masks leads independently (`p = 0.5`, always retaining at least 1 lead) so representations survive partial lead loss.
+2. **Conv1D Stem + Transformer:** 4 Conv1D blocks (`ch=256`, `k=2`, `s=2` → LN → GELU) followed by span masking (`p = 0.065`, `M = 10`), convolutional positional embeddings (`k=128`, `g=16`), and 4 Pre-LN Transformer layers (`d=256`, 8 heads, `FFN=1024`).
+3. **Continuous W2V Target (Option 4B) + CMSC:** Replaces the discrete Gumbel-Softmax product quantizer with a stop-gradient `Linear(256→256)` + L2-normalized target to avoid codebook collapse on 17k training ECGs, trained jointly with masked-token InfoNCE (`τ = 0.1`, `K = 100`) and cross-half NT-Xent (`CMSC`).
+
+Pretraining ran **25 epochs** in **1h 14m 50s** on a local GTX 1650 (FP32, `2,408 MB` peak VRAM) with no representation collapse (`emb_std`: `0.0503 → 0.0863`; `pos_neg_cos_gap`: `0.1686 → 0.8096`).
+
+## Locked Fold-10 Benchmark Results (`B=1000` Patient-Clustered Bootstrap)
+
+| Run | Params | Overall F1 | Overall AUPRC | Overall AUROC | Diag AUROC | Rhythm AUROC | Pooled ECE (Raw → TS) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **R1 `ResNet1D`** | 4.09M | **0.5625** | **0.6265** | **0.9391** | **0.9143** | **0.9495** | `0.0037 → 0.0034` |
+| **R3 `ECG-FM-Mini` (+WCR)** | 4.09M | 0.5548 | 0.6034 | 0.9345 | 0.9036 | 0.9474 | `0.0144 → 0.0042` |
+| **R2 `ECG-FM-Mini` (scratch)** | 4.09M | 0.5150 | 0.5649 | 0.9107 | 0.8904 | 0.9191 | `0.0139 → 0.0046` |
+| **R4b `Mini` 10% (+WCR)** | 4.09M | **0.4471** | **0.4666** | **0.8743** | 0.8571 | **0.8814** | `0.0374 → 0.0091` |
+| **R4a `Mini` 10% (scratch)** | 4.09M | 0.3812 | 0.3866 | 0.7953 | 0.8337 | 0.7793 | `0.0414 → 0.0136` |
+| **R5 Official MLP\*** | 90.57M | 0.5284 | 0.5522 | 0.8823 | 0.8740 | 0.8858 | `0.0101 → 0.0043` |
+| **R5 Official Linear\*** | 90.39M | 0.4565 | 0.4634 | 0.8334 | 0.8178 | 0.8399 | `0.0401 → 0.0166` |
+
+*\*Frozen feature extraction + probe from official `wanglab/ecg-fm` (`mimic_iv_ecg_physionet_pretrained.pt`, `90,373,120` encoder params, 0 missing/unexpected keys). PhysioNet 2021 pretraining overlaps PTB-XL, and frozen probing is asymmetric against end-to-end fine-tuning.*
+
+## Key Empirical Findings
+
+- **Matched-split WCR pretraining gains:** On 100% labels (`R3` vs. `R2`), `+0.0398` F1 (`p=0.010`), `+0.0384` AUPRC (`p=0.006`), `+0.0238` AUROC (`p<0.001`), and `+0.0283` Rhythm AUROC (`p=0.004`). At 10% labels (`R4b` vs. `R4a`, identical 1,502 patients), `+0.0800` AUPRC and `+0.1021` Rhythm AUROC (all `p<0.001`).
+- **Missing-lead & artifact robustness:** On **3-lead (`I, II, V2`)** input, `R3 (+WCR)` hits **`0.8818` AUROC**, outperforming both `R1 ResNet1D` (`0.8456`) and `R2` scratch (`0.8483`). On **`static_noise` (`n=316`)**, `R3` holds at **`0.9236`** vs. `0.8393` for `R2` (`+0.0843`).
+- **Strong convolutional baseline:** Parameter-matched `R1 ResNet1D` remains the strongest 12-lead baseline (`0.9391` AUROC, `0.6265` AUPRC) on 17k training ECGs; `R3` closes the gap on Rhythm (`0.9474` vs. `0.9495`, `p=0.854`) and leads on 3-lead robustness.
+- **Calibration & abstention:** Fold-9 temperature scaling cuts pooled ECE 3–4× on neural runs (`R3`: `0.0144 → 0.0042`). Entropy-based selective abstention lowers mean label error rate (`R3`: `6.27% → 4.24%` at 70% coverage), while exposing the rare-class Macro-F1 trade-off when `n_pos = 2–3`.
+
+## Engineering & Verification
+
+- **Unit tests (`13/13` passing):** SCP likelihood filtering, patient-split leakage checks, model shapes/gradients, and metric edge cases.
+- **GTX 1650 (TU117) FP16 stability fix:** On `torch 2.16.0+cu132` with cuDNN `9.28`, FP16 autocast produced `NaN` inside `Conv1d(256, 256, k=2, s=2)`. Benchmarking confirmed FP32 matches FP16 throughput on TU117 (`115.7 ms` vs. `115.4 ms`), so all runs execute in FP32 with autocast explicitly disabled in `ConvFeatureEncoder`.
+- **Single-seed scope:** Results reflect deterministic `seed=42` runs with patient-clustered bootstrap CIs; multi-seed variance and full 71-code SCP evaluation remain natural extensions.

@@ -92,9 +92,9 @@ Why did running photogrammetry *after* splatting succeed where raw-frame photogr
   </svg>
 </figure>
 
-## 4. The Embarrassing Catch: Unordered vs. Sequential Frames
+## 4. Using Sequential Frame Order
 
-Halfway through optimizing runtime, we noticed something obvious hiding in plain sight inside the reconstruction stack.
+Halfway through optimizing runtime, we found a mismatch between the default reconstruction assumptions and our input.
 
 Standard photogrammetry front-ends include a stage that assumes your input images arrive in **arbitrary, random order**—so they burn compute matching pairs and reconstructing the true camera sequence from scratch.
 

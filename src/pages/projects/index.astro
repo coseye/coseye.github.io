@@ -6,9 +6,12 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import { withBase } from '../../utils/url';
 import { profile } from '../../data/profile';
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
+const projects = (await getCollection('projects')).sort((a, b) => {
+  const aConcept = a.data.status === 'Concept / Research Design' ? 1 : 0;
+  const bConcept = b.data.status === 'Concept / Research Design' ? 1 : 0;
+  if (aConcept !== bConcept) return aConcept - bConcept;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
 
 const domainOrder = [
   { value: 'medical-ai', label: 'medical ai' },

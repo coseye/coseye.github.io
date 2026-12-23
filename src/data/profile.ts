@@ -35,7 +35,7 @@ export const profile = {
   availability:
     'Open to research roles and freelance engineering work across applied AI, computer vision, and embedded systems.',
 
-  bio: 'Physics honours graduate (multi-stage coilgun thesis) and AI Engineer with 2+ years building hospital-pilot medical AI (fine-tuning, RAG, calibration) and ESP32-S3 wearables at Medoc Health, plus 3D dermatology vision (Edebo) at Kwasar Lab—drawn to unlocking constrained hardware, stellarator fusion optimization, and computational neuroscience.',
+  bio: 'Physics (Hons) graduate and AI Engineer in Bangalore, India with 2+ years building hospital-pilot medical AI (fine-tuning, RAG, calibration) and ESP32-S3 wearables at Medoc Health, plus 3D dermatology vision (Edebo) at Kwasar Lab.',
 
   experience: [
     {
@@ -47,7 +47,7 @@ export const profile = {
         'Freelance AI and computer-vision engineering with the team, focusing on 3D dermatology reconstruction and technical scoping.',
       bullets: [
         'Architected Edebo, a smartphone video-to-3D face pipeline—moving from photogrammetry to 3D Gaussian Splatting + virtual-camera remeshing and dropping redundant frame reordering for ~3-minute clinical meshes (clinic pilot).',
-        'Handled recurring AI and computer-vision tasks with the team, scoping feasibility, pipelines, and evaluation.',
+        'Scoped model feasibility, training pipelines, and evaluation protocols across client computer-vision deliverables.',
       ],
     },
     {
@@ -93,7 +93,7 @@ export const profile = {
       'Calculus',
     ],
     thesis:
-      'Multi-Stage Electromagnetic Coilgun — high-voltage capacitive discharge circuitry, sequential stage timing logic, and kinetic energy transfer.',
+      'Multi-Stage Electromagnetic Coilgun — pulsed capacitive discharge circuitry (29V), sequential stage timing logic, and kinetic energy transfer.',
   },
 
   skills: [
@@ -117,6 +117,7 @@ export const profile = {
         'Multimodal ML',
         '3D Gaussian Splatting',
         'Photogrammetry',
+        'COLMAP',
         '3DMM',
         'Evaluation & Calibration (ECE)',
       ],
@@ -129,7 +130,7 @@ export const profile = {
     {
       group: 'Systems & Infra',
       accent: 'steel',
-      items: ['Edge AI Optimization', 'Hybrid Edge/Cloud', 'Evaluation Harnesses', 'Linux', 'Git / GitHub'],
+      items: ['FastAPI', 'CUDA', 'Edge AI Optimization', 'Hybrid Edge/Cloud', 'Evaluation Harnesses', 'Linux', 'Git / GitHub'],
     },
   ] satisfies SkillGroup[],
 

@@ -34,7 +34,7 @@ At Medoc Health, we organized execution around a rotating **2 + 2 + 1** loop:
 We set out to build a wearable camera-and-voice assistant that lets doctors capture prescriptions or clinical documents hands-free, book appointments, and interact with the surrounding clinical ecosystem.
 
 1. **The Sensor vs. Bulk Tradeoff:** Early **ESP32-S3** camera tests with a wide-angle lens (where pixels-per-area matters acutely for dense handwriting) struggled on raw image clarity, so we moved to a **Raspberry Pi Zero 2** paired with a **Pi Camera Module 3** (high-resolution output comparable to modern smartphone optics).
-2. **Real-World Rejection & Return to ESP32-S3:** When we handed the 3D-printed Pi prototype to doctors, the feedback was immediate: it was too bulky for daily clinical wear. We returned to the **ESP32-S3**, solving document legibility through **intelligent capture control** rather than throwing more silicon at the lens.
+2. **Real-World Rejection & Return to ESP32-S3:** When we handed the 3D-printed Pi prototype to doctors, the feedback was immediate: it was too bulky for daily clinical wear. We returned to the **ESP32-S3**, solving document legibility through **capture-side exposure and framing gating** rather than larger compute hardware.
 3. **Memory Stripping, Thermal Scheduling & Latency (`~10s → ~2s`):** Moving from Linux SBC memory down to MCU constraints required stripping every non-essential software layer, splitting lightweight classification/gating locally on-device with heavier processing in the cloud, and scheduling camera and high-power compute sparsely to resolve thermal buildup. Together, these changes reduced end-to-end capture-to-response latency from **~10 seconds down to ~2 seconds** while shrinking battery draw and physical footprint.
 4. **Enclosure & Manufacturing Handoff:** Over two weeks of rapid 3D-printing iterations, we converged on a compact, manufacturable **two-piece enclosure** designed to survive assembly and daily wear, before handing the final prototypes off to manufacturing.
 
@@ -91,14 +91,14 @@ Architected a smartphone video-to-3D facial reconstruction pipeline turning shor
 
 ### 3. Hospital-Pilot Medical AI, RAG & Calibration Release Gates
 
-Across three hospital-pilot product lines at Medoc Health, we built and validated production clinical pipelines behind explicit release gates:
+Across three hospital-pilot product lines at Medoc Health, we built and validated hospital-pilot pipelines behind explicit release gates:
 - **Diagnostic Imaging (`MedGemma 4B`):** Worked on fine-tuning **MedGemma 4B** for **X-ray and ECG** hospital pilots (MRI in development), paired with specialist model routing (musculoskeletal abnormality at **0.894 AUROC**) and an idle-watchdog GPU setup keeping inference **&lt;1s** without cold starts.
 - **Prescription Digitization (`OCR + NLP`) & Lab Classification:** Combined handwriting OCR with doctor–patient conversation context (**94% semantic similarity**) and clinician confirmation/correction logging for Medoc Sync, alongside lab-diagnostic classification pipelines.
 - **Clinical Q&A Assistant (`RAG`):** Contributed to a retrieval assistant over **380 medical textbooks** whose re-architected ingestion cut parsing from 5 minutes to 40 seconds per textbook (**7.5× speedup**).
 - **Calibration Release Gates:** Built structured evaluation harnesses enforcing **ECE ≤ 0.05** and **triage recall ≥ 0.95** across models before clinical release.
 
-## Next Public Benchmark Packages
+## Public Independent Demonstrations
 
-To make these systems-engineering patterns inspectable in public without exposing proprietary data, I am packaging standalone benchmarks using synthetic and licensed public inputs:
-- **Document Extraction & Evaluation Harness** (baseline comparisons, error taxonomy, regression suite)
-- **Constrained-Hardware Edge Benchmark** (repeatable latency, memory, and thermal-schedule measurements on physical ESP32-S3 hardware)
+Standalone public repositories illustrating these medical AI and 3D reconstruction patterns using licensed public or synthetic inputs (zero proprietary code, weights, or patient records):
+- **[RPR_ecg-fm](https://github.com/coseye/RPR_ecg-fm):** Clean-room PyTorch reproduction of ECG-FM (`4.09M` params) with WCR self-supervised pretraining on 500 Hz PTB-XL and a bootstrap clinical evaluation suite.
+- **[FluxGS Studio](https://github.com/coseye/fluxgs-studio):** Self-hosted Video → COLMAP 3.13 → Flux-GS → WebGL Gaussian Splatting service with idempotent upstream build, GPCC, and viewer-worker patches.

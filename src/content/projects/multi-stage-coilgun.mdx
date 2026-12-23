@@ -1,7 +1,7 @@
 ---
 title: "Multi-Stage Electromagnetic Coilgun"
 shortTitle: "multi-stage coilgun"
-summary: "B.Sc. (Hons) Physics thesis project: designing and building a multi-stage electromagnetic accelerator with high-voltage capacitive discharge circuitry and sequential stage-timing logic."
+summary: "B.Sc. (Hons) Physics thesis project: designing and building a multi-stage electromagnetic accelerator with pulsed capacitive discharge circuitry (29V) and sequential stage-timing logic."
 date: 2025-05-15
 domain: "physics-simulation"
 domainLabel: "Physics & Hardware"
@@ -9,7 +9,7 @@ status: "Completed"
 accent: "indigo"
 featured: true
 tileSize: "2x1"
-tags: ["Applied Physics", "Electromagnetism", "High-Voltage Circuits", "Timing Logic", "Hardware"]
+tags: ["Applied Physics", "Electromagnetism", "Capacitive Discharge", "Timing Logic", "Hardware"]
 highlights:
   - "B.Sc. (Hons) Physics thesis · Chandigarh University"
   - "Sequential solenoid firing & suck-back mitigation"
@@ -25,7 +25,7 @@ Rather than treating electromagnetism purely on paper, the goal was to design, w
 
 In a reluctance coilgun, a current pulse through a helical solenoid creates a steep axial magnetic field gradient that pulls a ferromagnetic projectile toward the center of the coil.
 
-The primary energy reservoir is a high-voltage capacitor bank storing electrostatic energy:
+The primary energy reservoir is a 29V capacitor bank storing electrostatic energy:
 
 $$E_{\text{stored}} = \frac{1}{2} C V^2$$
 
@@ -40,11 +40,11 @@ Converting that stored electrical energy into projectile kinetic energy ($\frac{
 <figure class="metro-diagram">
   <svg viewBox="0 0 760 220" role="img" aria-labelledby="coilgun-arch-title coilgun-arch-desc">
     <title id="coilgun-arch-title">Multi-Stage Coilgun Hardware and Timing Architecture</title>
-    <desc id="coilgun-arch-desc">High-voltage charging feeds per-stage capacitor banks that deliver energy into high-current switching controlled by optical position gates and sequential timing logic, energizing stages 1 through N along the barrel.</desc>
+    <desc id="coilgun-arch-desc">Capacitor charging feeds per-stage 29V capacitor banks that deliver energy into high-current switching controlled by optical position gates and sequential timing logic, energizing stages 1 through N along the barrel.</desc>
 
     {/* Top Power Rail */}
     <rect x="18" y="20" width="210" height="44" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-    <text x="123" y="42" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">High-Voltage Charging</text>
+    <text x="123" y="42" text-anchor="middle" dominant-baseline="central" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Capacitor Charging (29V)</text>
 
     <path d="M228 42 H274" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
     <path d="M268 38 L274 42 L268 46" stroke="var(--border-strong)" stroke-width="1.2" fill="none" />
@@ -83,7 +83,7 @@ Converting that stored electrical energy into projectile kinetic energy ($\frac{
 </figure>
 
 Key hardware subsystems engineered during the build:
-- **High-Voltage Capacitor Discharge Stage:** Controlled charging and pulse delivery to individual stage coils.
+- **Pulsed Capacitor Discharge Stage (29V):** Controlled charging and pulse delivery to individual stage coils.
 - **Sequential Firing & Timing Logic:** Coordinated stage triggering so downstream coils energize only as the projectile enters each stage's active acceleration envelope.
 - **Flyback & Inductive Kick Mitigation:** Protecting switching elements from high-$dI/dt$ voltage spikes during coil turn-off.
 
@@ -91,8 +91,4 @@ Key hardware subsystems engineered during the build:
 
 - **Timing Dominates Raw Capacitance:** Adding energy without matching pulse width to projectile transit time increases resistive heating and suck-back rather than exit velocity.
 - **Parasitic Losses Matter:** Eddy currents induced in the projectile and barrel wall, along with switch/wiring inductance, represent significant real-world loss channels compared to idealized textbook models.
-- **Hardware-First Intuition:** Debugging high-current transient circuits built lasting practical discipline around grounding, isolation, and safe discharge procedures.
-
-## Upcoming Interactive Extension
-
-Next, I plan to pair this hardware write-up with an **interactive browser-based stage-timing & axial magnetic-field simulator** so readers can adjust coil turns, capacitance, and cut-off timing to observe the suck-back boundary directly.
+- **Transient Circuit Discipline:** Debugging high-current transient circuits built lasting practical discipline around grounding, isolation, and safe discharge procedures.

@@ -1,7 +1,7 @@
 ---
 title: "Why the Harness Matters as Much as the Edge AI Model"
 shortTitle: "harness & edge ai"
-summary: "Why weight redundancy means small specialized models can rival giant architectures—and how real hardware and 3D-scanning failures proved that the surrounding harness determines whether a system works."
+summary: "Why weight redundancy means small specialized models can rival giant architectures—and how real hardware and 3D-scanning failures showed why the surrounding harness determines whether a system works."
 date: 2026-11-28
 category: "deep-dive"
 categoryLabel: "Deep Dive"
@@ -15,11 +15,11 @@ Most neural networks we deploy carry massive redundancy. Empirical pruning work 
 
 That leaves an engineering question I keep coming back to: **what if the limiting factor on constrained hardware isn't raw model size, but how well the model is paired with its harness?**
 
-Even further: if a small model is specialized to operate a well-designed harness—and can iteratively refine that harness against an explicit benchmark score as requirements shift—you unlock far more capability out of tiny silicon than chasing ever-larger weights.
+Even further: if a small model is specialized to operate a well-designed harness—and can iteratively refine that harness against an explicit benchmark score as requirements shift—you can extract far more practical performance from constrained hardware than scaling parameter counts alone.
 
 In real product work, that isn't theoretical. The moment a pipeline leaves a clean notebook and meets physical optics, thermal limits, or handheld video, **the harness is what decides whether the system survives.**
 
-## Two Real Failures That Proved It
+## Two Deployment Failure Modes
 
 ### 1. From a Bulky Raspberry Pi Prototype to a ~2s ESP32-S3 Wearable
 
@@ -38,16 +38,16 @@ Stripping the bloat and tightening the edge/cloud harness didn't just make the d
 
 While building a video-to-3D face scanning pipeline for skin dermatology, classic photogrammetry left bumpy, raised artifacts across facial skin. Neural surface reconstruction smoothed the mesh, but took too much compute time per scan.
 
-Moving to **Gaussian Splatting** and running a structured photogrammetry pass from stable virtual cameras inside the splat fixed both speed and handheld camera wobble. Along the way, we caught an embarrassingly simple harness bug: the pipeline still ran an **unordered-image sorting step** built for random photo collections—even though our input was a **continuous video** where frames already arrived in exact camera-motion order.
+Moving to **Gaussian Splatting** and running a structured photogrammetry pass from stable virtual cameras inside the splat fixed both speed and handheld camera wobble. Along the way, we found a mismatched preprocessing assumption: the pipeline still ran an **unordered-image sorting step** built for random photo collections—even though our input was a **continuous video** where frames already arrived in exact camera-motion order.
 
 Removing mismatched preprocessing assumptions gave us a bigger practical speedup than tweaking network hyperparameters.
 
-## Four Layers of a Serious Edge & Applied AI Harness
+## Four Layers of an Edge & Applied AI Harness
 
 Across embedded devices, clinical pipelines, and scientific tooling, a dependable harness comes down to four layers:
 
 ### 1. The Input-Gating Harness
-Garbage into a constrained model burns battery, heats silicon, and produces confident noise. Before a capture reaches inference or leaves the device, fast deterministic checks should verify exposure, blur, framing, and format parity—triggering a recapture early rather than forcing inference on broken inputs.
+Degraded inputs to a constrained model burn battery, heat silicon, and produce confident noise. Before a capture reaches inference or leaves the device, fast deterministic checks should verify exposure, blur, framing, and format parity—triggering a recapture early rather than forcing inference on broken inputs.
 
 ### 2. The Runtime & Compute-Boundary Harness
 Every stage—acquisition, local gating, network transport, cloud inference, and audio/UI response—needs an explicit memory, latency, and thermal budget. On microcontrollers like the **ESP32-S3**, stripping non-essential buffers and pacing camera duty cycles directly determines whether the device stays responsive and cool in someone's pocket.
@@ -58,4 +58,4 @@ In a 5-engineer team split across modeling, data verification, and independent t
 ### 4. The Adaptive Harness Loop (What Comes Next)
 Looking ahead, pairing **small specialized models** with **benchmark-driven harness updates** is one of the highest-leverage directions in edge AI: letting compact models invoke deterministic tools, observe where benchmarks fail, and refine their own gating, routing, and verification harnesses without needing giant parameter counts.
 
-Models will keep getting smaller and sharper. The craft of wrapping them in tight hardware boundaries, honest benchmarks, and resilient systems is what turns raw capability into an instrument people can actually wear and trust.
+Models will keep getting smaller and sharper. Wrapping them in tight hardware boundaries, honest benchmarks, and resilient systems is what turns model capability into a dependable physical system.
