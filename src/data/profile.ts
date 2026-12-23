@@ -25,7 +25,7 @@ export const profile = {
   name: 'Abhay Sharma',
   shortName: 'abhay sharma',
   headline: 'Applied Physics, AI & Systems Engineer',
-  location: 'Mohali, Punjab, India',
+  location: 'Bangalore, India',
   email: 'abhaysharma77334@gmail.com',
 
   // Public links & availability
@@ -35,53 +35,65 @@ export const profile = {
   availability:
     'Open to research roles and freelance engineering work across applied AI, computer vision, and embedded systems.',
 
-  bio: 'Physics honours graduate (multi-stage coilgun thesis) leading a 5-engineer AI and hardware team at Medoc Health. I build evaluation benchmarks, medical scan and lab-diagnostic classification pipelines, dermatology video-to-3D face scanning, and an ESP32-S3 wearable assistant for doctors—drawn to unlocking constrained hardware, stellarator fusion optimization, and computational neuroscience.',
+  bio: 'Physics honours graduate (multi-stage coilgun thesis) and AI Engineer with 2+ years building hospital-pilot medical AI (fine-tuning, RAG, calibration) and ESP32-S3 wearables at Medoc Health, plus 3D dermatology vision (Edebo) at Kwasar Lab—drawn to unlocking constrained hardware, stellarator fusion optimization, and computational neuroscience.',
 
   experience: [
     {
-      company: 'Medoc Health',
-      location: 'Mohali, Punjab',
-      title: 'AI Team Lead',
-      period: 'Apr. 2025 – Present',
-      statusNote: 'Promoted from AI & Hardware Intern · Tenure since Mar. 2024',
+      company: 'Kwasar Lab',
+      location: 'Chandigarh, India',
+      title: 'AI Engineer (Freelance)',
+      period: 'Aug 2026 – Nov 2026',
       summary:
-        'Leading a 5-engineer team (2 benchmarking/testing, 2 modeling, 1 data evaluation) owning system architecture, end-to-end flow, and evaluation criteria across medical AI and wearable hardware.',
+        'Freelance AI and computer-vision engineering with the team, focusing on 3D dermatology reconstruction and technical scoping.',
       bullets: [
-        'Engineered a wearable clinical assistant (camera + voice) for doctors—migrating from a bulky Raspberry Pi Zero 2 + Pi Camera 3 prototype back to an ESP32-S3 hybrid edge/cloud architecture, cutting capture-to-response latency from ~10s to ~2s.',
-        'Built medical scan, lab-diagnostic classification, and handwritten prescription digitization pipelines (OCR + NLP) backed by structured test benchmarks.',
-        'Architected a video-to-3D face scanning pipeline for skin dermatology—progressing from photogrammetry and neural surface reconstruction to Gaussian Splatting with controlled virtual-camera remeshing.',
-        'Iterated a compact, manufacturable two-piece 3D-printed enclosure with sparse thermal scheduling, circuit assembly, and soldering before handoff to manufacturing.',
-        'In development: leading architecture of an automated attendance system and AI assistance tools for radiology and diagnostic reporting.',
+        'Architected Edebo, a smartphone video-to-3D face pipeline—moving from photogrammetry to 3D Gaussian Splatting + virtual-camera remeshing and dropping redundant frame reordering for ~3-minute clinical meshes (clinic pilot).',
+        'Handled recurring AI and computer-vision tasks with the team, scoping feasibility, pipelines, and evaluation.',
       ],
     },
     {
       company: 'Medoc Health',
-      location: 'Mohali, Punjab',
+      location: 'Chandigarh, India',
+      title: 'AI Engineer',
+      period: 'Apr 2025 – Aug 2026',
+      summary:
+        'Worked with a 5-engineer team (2 benchmarking, 2 modeling, 1 data evaluation) on system architecture, release gates, and rollout across three hospital-pilot product lines and wearable hardware.',
+      bullets: [
+        'Engineered Medoc Sync, a wearable camera/voice assistant for doctors—migrating from Raspberry Pi Zero 2 + Pi Camera 3 to an ESP32-S3 hybrid edge/cloud architecture and cutting latency from ~10s to ~2s.',
+        'Built prescription digitization (OCR + NLP) for Medoc Sync combining handwriting OCR with doctor–patient conversation context (94% semantic similarity) and clinician correction logging, alongside lab-diagnostic classification pipelines.',
+        'Worked on MedGemma 4B fine-tuning for diagnostic imaging (X-ray and ECG in hospital pilots, MRI in development) with specialist model routing (musculoskeletal abnormality at 0.894 AUROC) and idle-watchdog GPU serving keeping inference <1s.',
+        'Contributed to a clinical Q&A RAG assistant over 380 medical textbooks whose re-architected ingestion cut parsing from 5 minutes to 40 seconds per book (7.5× speedup).',
+        'Built evaluation harnesses and calibration release gates (ECE ≤ 0.05, triage recall ≥ 0.95) before clinical release.',
+        'Designed a compact two-piece 3D-printed enclosure with sparse thermal scheduling, soldering, and assembly for manufacturing.',
+      ],
+    },
+    {
+      company: 'Medoc Health',
+      location: 'Chandigarh, India',
       title: 'AI & Hardware Intern',
-      period: 'Mar. 2024 – Apr. 2025',
+      period: 'Mar 2024 – Apr 2025',
       summary:
         'Designed validation protocols and bridged software computer-vision pipelines with embedded physical hardware.',
       bullets: [
-        'Designed systematic testing protocols for computer vision pipelines and medical diagnostic reporting workflows.',
-        'Assisted in bridging software AI models with physical embedded systems and sensor peripherals.',
-        'Transitioned to AI Team Lead in April 2025 prior to B.Sc. graduation.',
+        'Designed systematic testing protocols for computer vision pipelines and medical diagnostic workflows.',
+        'Bridged AI models with embedded hardware and sensor peripherals across early clinical prototypes.',
       ],
     },
-  ] satisfies ExperienceRole[],
+  ] as ExperienceRole[],
 
   education: {
     institution: 'Chandigarh University',
     location: 'Mohali, Punjab',
     degree: 'Bachelor of Science (Honours) in Physics',
-    period: 'Aug. 2021 – May 2025',
+    period: 'Aug 2021 – May 2025',
     coursework: [
       'Quantum Mechanics',
       'Statistical Physics',
+      'Electromagnetism',
       'Applied Electronics',
       'Calculus',
-      'Electromagnetism',
     ],
-    thesis: 'Multi-Stage Electromagnetic Coilgun — high-voltage capacitive discharge circuitry, sequential stage timing logic, and kinetic energy transfer.',
+    thesis:
+      'Multi-Stage Electromagnetic Coilgun — high-voltage capacitive discharge circuitry, sequential stage timing logic, and kinetic energy transfer.',
   },
 
   skills: [
@@ -91,9 +103,23 @@ export const profile = {
       items: ['Python', 'C / C++ (Embedded)', 'SQL', 'Bash'],
     },
     {
-      group: 'AI & Computer Vision',
+      group: 'AI / ML & Vision',
       accent: 'teal',
-      items: ['PyTorch', 'TensorFlow', 'OpenCV', 'Scikit-Learn', 'NLP', 'OCR', '3DMM / 3D Reconstruction'],
+      items: [
+        'PyTorch',
+        'TensorFlow',
+        'OpenCV',
+        'Scikit-Learn',
+        'Fine-Tuning (MedGemma 4B)',
+        'RAG',
+        'OCR',
+        'NLP',
+        'Multimodal ML',
+        '3D Gaussian Splatting',
+        'Photogrammetry',
+        '3DMM',
+        'Evaluation & Calibration (ECE)',
+      ],
     },
     {
       group: 'Hardware & Embedded',
@@ -101,9 +127,9 @@ export const profile = {
       items: ['ESP32-S3', 'Raspberry Pi Zero 2', 'Circuit Design', 'Soldering & Assembly', '3D Printing'],
     },
     {
-      group: 'Systems & Workflow',
+      group: 'Systems & Infra',
       accent: 'steel',
-      items: ['Git / GitHub', 'Linux', 'Edge AI Optimization', 'Evaluation Harnesses'],
+      items: ['Edge AI Optimization', 'Hybrid Edge/Cloud', 'Evaluation Harnesses', 'Linux', 'Git / GitHub'],
     },
   ] satisfies SkillGroup[],
 

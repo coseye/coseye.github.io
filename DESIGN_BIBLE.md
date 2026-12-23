@@ -108,7 +108,7 @@ Defined in [`src/styles/tokens.css`](src/styles/tokens.css):
 
 - **Status Taxonomy:** `Completed` · `Sanitized Overview` · `Concept / Research Design` · `In Development` (`StatusBadge.astro`).
 - **Scope Honesty:** Proprietary company projects carry a confidentiality note and omit internal weights/metrics; research concepts carry a scope notice; `full profile & cv` is only labeled `cv` when `profile.resumeUrl` is non-empty.
-- **Timeline Consistency:** Keep role dates identical between homepage `experience` and `/about` (`AI Team Lead: Apr. 2025 – Present`, `AI & Hardware Intern: Mar. 2024 – Apr. 2025`).
+- **Timeline Consistency:** Keep role dates identical between homepage `experience`, `/about`, and the resume (`AI Engineer (Freelance) at Kwasar Lab: Aug 2026 – Nov 2026`, `AI Engineer at Medoc Health: Apr 2025 – Aug 2026`, `AI & Hardware Intern at Medoc Health: Mar 2024 – Apr 2025`).
 
 ---
 

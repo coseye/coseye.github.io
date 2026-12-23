@@ -1,7 +1,7 @@
 ---
 title: "Medical AI & Edge Hardware Systems"
 shortTitle: "medoc ai & edge"
-summary: "Sanitized architectural overview of wearable ESP32-S3 clinical hardware (~10s to ~2s latency), Gaussian Splatting dermatology 3D scanning, and benchmarked medical pipelines led at Medoc Health."
+summary: "Architectural overview of Medoc Sync (ESP32-S3 wearable, ~10s to ~2s latency), MedGemma 4B diagnostic imaging, 380-textbook RAG, calibration release gates, and Edebo 3D dermatology scanning."
 date: 2026-11-15
 domain: "ai-vision"
 domainLabel: "AI & Embedded"
@@ -11,25 +11,25 @@ featured: true
 tileSize: "1x1"
 tags: ["Edge AI", "ESP32-S3", "Gaussian Splatting", "3D Reconstruction", "Medical AI"]
 highlights:
-  - "AI Team Lead (Apr 2025–Present) · 2+2+1 team workflow"
-  - "Wearable ESP32-S3 assistant (~10s → ~2s E2E latency)"
+  - "AI Engineer at Medoc Health (Mar 2024–Aug 2026) & Kwasar Lab (Aug–Nov 2026)"
+  - "Medoc Sync ESP32-S3 wearable (~10s → ~2s) & Edebo 3D (~3 min pilot)"
 ---
 
-> **Confidentiality & Scope Note:** This page provides a high-level architectural overview of systems engineered at Medoc Health. Proprietary code, internal weights, and patient records are strictly excluded; ongoing initiatives are explicitly labeled as in development.
+> **Confidentiality & Scope Note:** This page provides a high-level architectural overview of systems engineered at Medoc Health and during freelance work at Kwasar Lab. Proprietary code, internal weights, and patient records are strictly excluded.
 
 ## Context & Team Workflow
 
-I joined **Medoc Health** in **March 2024** as an AI & Hardware Intern and was promoted to **AI Team Lead** in **April 2025**, leading a 5-engineer team across medical AI, computer vision, and wearable IoT hardware.
+I joined **Medoc Health** in **March 2024** as an AI & Hardware Intern and worked as an **AI Engineer** from **April 2025 to August 2026**, collaborating within a 5-engineer team across hospital-pilot medical AI, computer vision, and wearable IoT hardware. From **August to November 2026**, I worked freelance as an **AI Engineer** at **Kwasar Lab**, architecting **Edebo** (3D dermatology face scanning) and handling recurring AI/CV tasks.
 
-We organize execution around a rotating **2 + 2 + 1** loop:
-- **2 engineers** build and maintain test suites and structured evaluation benchmarks.
-- **2 engineers** build candidate models and pipelines and hand them directly to the benchmarking pair.
-- **1 engineer** owns dataset evaluation, filtering, and ground-truth verification.
-- Exploration and research tasks split into pairs as needed, while I oversee the overall architecture, end-to-end system flow, and evaluation criteria—stepping directly into modeling, testing, or data verification wherever the bottleneck sits.
+At Medoc Health, we organized execution around a rotating **2 + 2 + 1** loop:
+- **2 engineers** built and maintained test suites and structured evaluation benchmarks.
+- **2 engineers** built candidate models and pipelines and handed them directly to the benchmarking pair.
+- **1 engineer** owned dataset evaluation, filtering, and ground-truth verification.
+- Exploration and research tasks split into pairs as needed, working across system architecture, end-to-end flow, and release criteria—stepping into modeling, testing, or data verification wherever the bottleneck sat.
 
 ## Key System Architectures
 
-### 1. Wearable Clinical Assistant for Doctors (`RPi Zero 2 → ESP32-S3`)
+### 1. Medoc Sync: Wearable Clinical Assistant (`RPi Zero 2 → ESP32-S3`)
 
 We set out to build a wearable camera-and-voice assistant that lets doctors capture prescriptions or clinical documents hands-free, book appointments, and interact with the surrounding clinical ecosystem.
 
@@ -80,24 +80,22 @@ We set out to build a wearable camera-and-voice assistant that lets doctors capt
   </svg>
 </figure>
 
-### 2. Video-to-3D Face Scanning for Skin Dermatology
+### 2. Edebo (Kwasar Lab): Video-to-3D Face Scanning for Skin Dermatology
 
-Built a 3D facial reconstruction pipeline turning short handheld video captures into clinical skin models for dermatologists:
+Architected a smartphone video-to-3D facial reconstruction pipeline turning short handheld captures into clean clinical skin models in **~3 minutes** (adopted for **pilot use** at a dermatology practice):
 
 - **From Classic Photogrammetry to Neural Surface Reconstruction:** Initial photogrammetry outputs suffered from bumpy, raised surface artifacts across facial skin. Switching to neural surface reconstruction smoothed the geometry and improved fidelity, but consumed too much compute time per scan.
 - **Gaussian Splatting + Virtual-Camera Photogrammetry:** To combine speed with photorealism, we moved to **Gaussian Splatting**, then ran a structured photogrammetry/remeshing pass from controlled virtual camera trajectories inside the trained splat—eliminating handheld camera shake while keeping reconstruction fast.
 - **Sequential Video-Order Optimization:** We also caught an unnecessary bottleneck inherited from standard photogrammetry pipelines: a frame-reordering stage meant for random unordered photo sets, even though video inputs already arrive in exact sequential motion order. Removing that assumption simplified and sped up the pipeline.
 - **Surface Normal Maps (Exploration Constraint):** We explored generating high-detail surface normal maps from single or multi-view captures so dermatologists could inspect fine skin texture, constrained primarily by limited compute budgets and the scarcity of accurate ground-truth dermatological normal-map datasets.
 
-### 3. Clinical Scan, Lab Diagnostics & Prescription Pipelines
+### 3. Hospital-Pilot Medical AI, RAG & Calibration Release Gates
 
-Across clinical software deliverables, I designed classification and extraction pipelines paired with internal test benchmarks:
-- **Scan & Lab-Diagnostic Classification:** Multi-pipeline classifiers ingesting medical scans and structured lab diagnostics to categorize clinical inputs according to workflow requirements.
-- **Handwritten Prescription Digitization (OCR + NLP):** Conditioning skewed or unevenly lit prescription captures, separating character/word extraction from clinical NLP normalization, and routing uncertain fields for verification.
-
-### 4. Initiatives Currently In Development
-- **Automated Attendance System** *(In Development)* — computer-vision and edge-hardware integration.
-- **AI Assistance Tools for Radiology & Diagnostic Reporting** *(In Development)* — workflow support and reporting tooling.
+Across three hospital-pilot product lines at Medoc Health, we built and validated production clinical pipelines behind explicit release gates:
+- **Diagnostic Imaging (`MedGemma 4B`):** Worked on fine-tuning **MedGemma 4B** for **X-ray and ECG** hospital pilots (MRI in development), paired with specialist model routing (musculoskeletal abnormality at **0.894 AUROC**) and an idle-watchdog GPU setup keeping inference **&lt;1s** without cold starts.
+- **Prescription Digitization (`OCR + NLP`) & Lab Classification:** Combined handwriting OCR with doctor–patient conversation context (**94% semantic similarity**) and clinician confirmation/correction logging for Medoc Sync, alongside lab-diagnostic classification pipelines.
+- **Clinical Q&A Assistant (`RAG`):** Contributed to a retrieval assistant over **380 medical textbooks** whose re-architected ingestion cut parsing from 5 minutes to 40 seconds per textbook (**7.5× speedup**).
+- **Calibration Release Gates:** Built structured evaluation harnesses enforcing **ECE ≤ 0.05** and **triage recall ≥ 0.95** across models before clinical release.
 
 ## Next Public Benchmark Packages
 
